@@ -3,6 +3,7 @@
 (function () {
   'use strict';
   var DEMO = /[?&]demo=1/.test(location.search);
+  var MAU = (location.search.match(/[?&]mau=(CO|KHONG)/) || [])[1] || '';   // xem đơn vị mẫu tham khảo
   var URL_API = (window.GT_CONFIG || {}).WEB_APP_URL || '';
   var TK = 'gt2026_tk';
   var hs = null;      // hồ sơ máy chủ trả về
@@ -13,7 +14,7 @@
   function msg(t, kind) {
     $('#msg').innerHTML = t ? '<span class="badge ' + ({ ok: 'ok', err: 'err', warn: 'warn' }[kind] || 'blue') + '" style="white-space:normal">' + esc(t) + '</span>' : '';
   }
-  function veTrangChu() { sessionStorage.removeItem(TK); location.href = 'index.html' + (DEMO ? '?demo=1' : ''); }
+  function veTrangChu() { if (!MAU) sessionStorage.removeItem(TK); location.href = 'index.html' + (DEMO ? '?demo=1' : ''); }
 
   function api(action, payload) {
     var body = Object.assign({ action: action, token: sessionStorage.getItem(TK) }, payload || {});
@@ -175,7 +176,7 @@
 
   function tepHtml(fs) {
     return fs.length ? '<ul>' + fs.map(function (f) {
-      return '<li><span>' + esc(f.ten) + (f.moTa ? ' - ' + esc(f.moTa) : '') + ' <span class="muted">(' + esc(f.kb) + ' KB, ' + esc(f.thoiGian) + ')</span></span>' +
+      return '<li><span>' + (f.url ? '<a href="' + esc(f.url) + '" target="_blank" rel="noopener">' + esc(f.ten) + '</a>' : esc(f.ten)) + (f.moTa ? ' - ' + esc(f.moTa) : '') + ' <span class="muted">(' + esc(f.kb) + ' KB, ' + esc(f.thoiGian) + ')</span></span>' +
         (hs.duocSua ? '<button class="btn do nho" type="button" data-xoatep="' + esc(f.fileId) + '">Xóa</button>' : '') + '</li>';
     }).join('') + '</ul>' : '<p class="muted">Chưa có tệp.</p>';
   }
@@ -339,7 +340,28 @@
     }).catch(function (er) { msg(er.message, 'err'); }).then(function () { busy = false; $('#btnGui').disabled = false; });
   }
 
+  function startMau() {
+    document.body.insertAdjacentHTML('afterbegin', '<div class="mau-flag">ĐƠN VỊ MẪU THAM KHẢO - dữ liệu giả định, chỉ để xem cách ghi; bấm vào tên tệp để mở tệp PDF mẫu</div>');
+    var app = $('#app');
+    app.addEventListener('input', onInput);
+    app.addEventListener('change', onChange);
+    app.addEventListener('click', onClick);
+    $('#btnThoat').textContent = 'Quay lại trang đăng nhập';
+    $('#btnThoat').addEventListener('click', function () { location.href = 'index.html' + (DEMO ? '?demo=1' : ''); });
+    var s = document.createElement('script');
+    s.src = 'mau/mau-du-lieu.js';
+    s.onload = function () {
+      var h = JSON.parse(JSON.stringify(window.GT_MAU[MAU]));
+      h.duocSua = false;
+      h.lyDoKhoa = 'Đây là đơn vị mẫu để tham khảo cách ghi, không sửa, không gửi được. Đơn vị đăng nhập bằng mã truy cập của mình để kê khai.';
+      nhan(h);
+    };
+    s.onerror = function () { app.innerHTML = '<div class="alert err">Không tải được dữ liệu mẫu.</div>'; };
+    document.head.appendChild(s);
+  }
+
   function start() {
+    if (MAU) { startMau(); return; }
     if (DEMO) document.body.insertAdjacentHTML('afterbegin', '<div class="demo-flag">CHẾ ĐỘ THỬ NGHIỆM - dữ liệu chỉ lưu trên trình duyệt này, không gửi về máy chủ</div>');
     if (!sessionStorage.getItem(TK)) { veTrangChu(); return; }
     var app = $('#app');

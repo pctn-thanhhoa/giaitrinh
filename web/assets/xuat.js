@@ -281,7 +281,7 @@
   }
 
   var LOAI = { baoCao: [baoCao, 'Bao_cao'], mau03: [mau03, 'Mau_so_03'], mau04: [mau04, 'Mau_so_04'], dmkc: [dmkc, 'Mau_DMKC'] };
-  var api = { xuat: function (loai, hs) { taiVe(LOAI[loai][0](hs), 'GT' + String(GT_NAM).slice(-2) + '.' + hs.donVi.ma + '_' + LOAI[loai][1]); } };
+  var api = { _tao: tao, xuat: function (loai, hs) { taiVe(LOAI[loai][0](hs), 'GT' + String(GT_NAM).slice(-2) + '.' + hs.donVi.ma + '_' + LOAI[loai][1]); } };
   Object.keys(LOAI).forEach(function (k) { api[k] = LOAI[k][0]; });
   if (typeof window !== 'undefined') window.GT_XUAT = api;
   if (typeof module !== 'undefined') module.exports = api;
