@@ -42,7 +42,7 @@ var GT_TEP_DON_VI = [
 ];
 
 /** Các ô văn bản của phần kê khai, báo cáo. */
-var GT_KE_KHAI_TEXT = ['tuNgay', 'denNgay', 'chiDao', 'uuDiem', 'hanChe', 'trachNhiem', 'xuLy', 'khacPhuc', 'kienNghi'];
+var GT_KE_KHAI_TEXT = ['chiDao', 'uuDiem', 'hanChe', 'trachNhiem', 'xuLy', 'khacPhuc', 'kienNghi'];
 
 function gtLoai(v) {
   for (var i = 0; i < GT_LOAI.length; i++) if (GT_LOAI[i].v === Number(v)) return GT_LOAI[i];

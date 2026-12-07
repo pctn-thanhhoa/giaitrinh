@@ -142,8 +142,7 @@
   }
 
   function thoiGianRa(hs) {
-    var k = hs.keKhai || {};
-    return 'Thời gian rà soát: từ ngày ' + (k.tuNgay || '…/…/2026') + ' đến ngày ' + (k.denNgay || '…/…/2026') + '.';
+    return 'Phạm vi rà soát: toàn bộ các vụ việc, yêu cầu giải trình phát sinh trong thời kỳ ' + KY + ' và vụ việc, yêu cầu giải trình từ năm trước chưa đánh giá chuyển sang.';
   }
 
   function baoCao(hs) {
