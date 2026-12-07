@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   var DEMO = /[?&]demo=1/.test(location.search);
-  var MAU = (location.search.match(/[?&]mau=(CO|KHONG)/) || [])[1] || '';   // xem đơn vị mẫu tham khảo
+  var MAU = (location.search.match(/[?&]mau=(CO|KHONG)(?![A-Za-z])/) || [])[1] || '';   // xem đơn vị mẫu tham khảo
   var URL_API = (window.GT_CONFIG || {}).WEB_APP_URL || '';
   var TK = 'gt2026_tk';
   var hs = null;      // hồ sơ máy chủ trả về
@@ -341,7 +341,7 @@
   }
 
   function startMau() {
-    document.body.insertAdjacentHTML('afterbegin', '<div class="mau-flag">ĐƠN VỊ MẪU THAM KHẢO - dữ liệu giả định, chỉ để xem cách ghi; bấm vào tên tệp để mở tệp PDF mẫu</div>');
+    document.body.insertAdjacentHTML('afterbegin', '<div class="mau-flag">ĐƠN VỊ MẪU THAM KHẢO - bấm vào tên tệp để mở tệp PDF mẫu</div>');
     var app = $('#app');
     app.addEventListener('input', onInput);
     app.addEventListener('change', onChange);
