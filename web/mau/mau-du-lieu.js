@@ -26,7 +26,7 @@ window.GT_MAU = {
     "dd": true,
     "e": true
    },
-   "chiDao": "Sở A ban hành Kế hoạch số 215/KH-SOA ngày 08/12/2026 triển khai Kế hoạch số 481/KH-UBND của UBND tỉnh; giao Văn phòng Sở làm đầu mối, các phòng chuyên môn, đơn vị trực thuộc rà soát, thống kê vụ việc; giao từng cá nhân có vụ việc tự chấm điểm, lập báo cáo tổng hợp theo Mẫu TT-02.\nVăn phòng Sở tổng hợp, kiểm tra phiếu chấm điểm, tài liệu kiểm chứng; Giám đốc Sở họp xem xét, thống nhất kết quả ngày 17/12/2026.",
+   "chiDao": "Giám đốc Sở giao Văn phòng Sở làm đầu mối; các phòng chuyên môn, đơn vị trực thuộc rà soát, thống kê vụ việc, yêu cầu giải trình thuộc phạm vi phụ trách; cá nhân có vụ việc tự chấm điểm, lập báo cáo tổng hợp theo Mẫu TT-02.\nVăn phòng Sở tổng hợp, kiểm tra phiếu chấm điểm, tài liệu kiểm chứng; Giám đốc Sở họp xem xét, thống nhất kết quả ngày 17/12/2026.",
    "uuDiem": "Các yêu cầu giải trình được tiếp nhận, phân công xử lý kịp thời; văn bản giải trình nêu đủ căn cứ pháp lý, thẩm quyền và nội dung yêu cầu; tài liệu kiểm chứng được lưu đầy đủ theo từng vụ việc.",
    "hanChe": "01 vụ việc giải trình quá thời hạn; 01 vụ việc không thực hiện giải trình trong năm; một số văn bản giải trình chưa làm rõ trách nhiệm của bộ phận phối hợp.",
    "trachNhiem": "Trách nhiệm thuộc phòng chuyên môn được giao chủ trì và cá nhân trực tiếp tham mưu đối với 03 vụ việc được đánh giá \"Không đạt\".",
