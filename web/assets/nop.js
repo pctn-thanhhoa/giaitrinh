@@ -205,8 +205,8 @@
     }
     if (l && l.daCo) b += inp('diem', 'Điểm theo kết quả đánh giá đã có', 6, false, false, 'Ví dụ: 71,5');
     if (l && l.cham) b += inp('ngayTiepNhan', 'Ngày tiếp nhận yêu cầu giải trình', 10, true, false, 'Ví dụ: 15/07/2026') +
-      (gtSoNoiDung(v) ? '<div class="rong muted">Yêu cầu tiếp nhận ' + (gtSoNoiDung(v) === 4 ? 'trước ngày 01/7/2026: đánh giá theo 04 nội dung giải trình (Điều 3 Nghị định số 59/2019/NĐ-CP).' :
-        'từ ngày 01/7/2026: đánh giá theo 06 nội dung giải trình (Nghị định số 184/2026/NĐ-CP).') + '</div>' : '');
+      (gtSoNoiDung(v) ? '<div class="rong muted">Yêu cầu tiếp nhận ' + (gtSoNoiDung(v) === 4 ? 'trước ngày 01/7/2026: đánh giá theo 04 nội dung giải trình (mục III Công văn số 3910/TTCP-C.IV).' :
+        'từ ngày 01/7/2026: đánh giá theo 06 nội dung giải trình (mục III Công văn số 3910/TTCP-C.IV).') + '</div>' : '');
     if (l && l.cham && v.boTieuChi === '968') b += inp('nguoiYeuCau', 'Cơ quan, tổ chức, cá nhân yêu cầu giải trình', 300, true) +
       inp('thoiGianGT', 'Thời gian thực hiện việc giải trình (tháng, năm)', 60, true, false, 'Ví dụ: 08/2026') +
       '<div><label>Hình thức giải trình <span class="req">*</span></label><select data-vv="hinhThuc"' + d + '><option value="">-- Chọn --</option>' +
