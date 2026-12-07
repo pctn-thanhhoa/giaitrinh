@@ -122,8 +122,7 @@
     }).join('');
     $('#m03Td').textContent = '4. Biểu tổng hợp số liệu (Mẫu số 03)' + (x.tong ? ' và xếp loại' : '');
     var xl = !x.tong ? '<div class="alert info"><b>Các số 0 trong biểu là số vụ việc, không phải điểm.</b> Đơn vị không có vụ việc được đánh giá nên không chấm điểm, không thuộc trường hợp xếp loại; không ghi "0 điểm" hay "Không đạt yêu cầu".</div>' :
-      m.chuaCham ? '<div class="alert warn">Còn ' + m.chuaCham + ' vụ việc được đánh giá chưa có kết quả' +
-        (m.choHuongDan ? ' (trong đó ' + m.choHuongDan + ' vụ việc bộ, ngành chưa ban hành Bộ tiêu chí, chờ hướng dẫn của Thanh tra tỉnh)' : ' (chưa chấm đủ điểm)') + ' nên chưa xếp loại được. Số vụ việc "Đạt" cộng "Không đạt" phải bằng chỉ tiêu (3).</div>' :
+      m.chuaCham ? '<div class="alert warn">Còn ' + m.chuaCham + ' vụ việc được đánh giá chưa chấm đủ điểm nên chưa xếp loại được. Số vụ việc "Đạt" cộng "Không đạt" phải bằng chỉ tiêu (3).</div>' :
       '<div class="alert ok">Tỷ lệ vụ việc "Đạt": ' + x.dat + '/' + x.tong + ' = <b>' + gtSo2(x.tyLe) + '%</b>. Xếp loại cơ quan, đơn vị: <b>' + esc(x.xepLoai) + '</b> (kết quả tự đánh giá, chưa qua rà soát của Thanh tra tỉnh).</div>';
     var cn = gtXepLoaiCaNhan(ds);
     if (cn.length) xl += '<table class="dc"><tr><th>Cá nhân</th><th>Đạt / Tổng số</th><th>Tỷ lệ</th><th>Xếp loại</th></tr>' + cn.map(function (c) {
@@ -171,12 +170,13 @@
       '<div class="rong"><label>Loại vụ việc <span class="req">*</span></label><select data-vv="loai"' + d + '><option value="">-- Chọn loại vụ việc --</option>' +
       GT_LOAI.map(function (x) { return '<option value="' + x.v + '"' + (l && l.v === x.v ? ' selected' : '') + '>(' + x.v + ') ' + esc(x.t) + '</option>'; }).join('') + '</select></div>';
     if (l && l.tinh) {
-      var bo = GT_BO_TIEU_CHI.filter(function (x) { return x.k !== 'CHUA' || l.cham; }), chon = bo.filter(function (x) { return x.k === v.boTieuChi; })[0];
+      var bo = GT_BO_TIEU_CHI, chon = bo.filter(function (x) { return x.k === v.boTieuChi; })[0];
       b += '<div class="rong"><label>Bộ tiêu chí áp dụng <span class="req">*</span> <span class="muted">(xác định theo lĩnh vực của quyết định, hành vi phải giải trình, không theo tên cơ quan)</span></label>' +
         '<select data-vv="boTieuChi"' + d + '><option value="">-- Chọn Bộ tiêu chí --</option>' + bo.map(function (x) {
           return '<option value="' + x.k + '"' + (x === chon ? ' selected' : '') + '>' + esc(x.t) + ' - ' + esc(x.moTa) + '</option>';
         }).join('') + '</select>' + (chon ? '<div class="muted" style="margin-top:3px">' + esc(chon.moTa) + '.</div>' : '') + '</div>' +
-        (v.boTieuChi === 'KHAC' ? inp('tenBoTieuChi', 'Tên, số, ngày văn bản ban hành Bộ tiêu chí', 300, true) : '');
+        (v.boTieuChi === 'KHAC' ? inp('tenBoTieuChi', 'Tên Bộ tiêu chí áp dụng (số, ngày văn bản ban hành)', 300, true, true,
+          'Ví dụ: Quyết định số 2403/QĐ-BTP ngày 01/11/2026 của Bộ trưởng Bộ Tư pháp; bộ, ngành chưa ban hành thì ghi: Khung tiêu chí tại Thông tư số 02/2026/TT-TTCP') : '');
     }
     if (l && l.daCo) b += inp('diem', 'Điểm theo kết quả đánh giá đã có', 6, false, false, 'Ví dụ: 71,5');
     if (l && l.cham && v.boTieuChi === '968') b += inp('nguoiYeuCau', 'Cơ quan, tổ chức, cá nhân yêu cầu giải trình', 300, true) +
@@ -184,16 +184,13 @@
       '<div><label>Hình thức giải trình <span class="req">*</span></label><select data-vv="hinhThuc"' + d + '><option value="">-- Chọn --</option>' +
       GT_HINH_THUC.map(function (x) { return '<option' + (v.hinhThuc === x ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select></div>';
     if (l && l.daCo) b += inp('vbDanhGia', 'Số, ngày văn bản kết quả đánh giá theo yêu cầu', 300, true);
-    var choHd = l && l.cham && v.boTieuChi === 'CHUA';
     if (l) b += inp('ghiChu', l.lyDo ? 'Lý do (' + (l.v === 1 ? 'không đáp ứng điều kiện giải trình' : l.v === 5 ? 'không thực hiện giải trình trong năm' : 'chuyển sang năm 2027') + ')' :
-      choHd ? 'Ghi chú (lĩnh vực của vụ việc, bộ quản lý lĩnh vực chưa ban hành Bộ tiêu chí)' : 'Ghi chú', 1000, !!l.lyDo || choHd, true, choHd ? 'Ví dụ: Lĩnh vực …, Bộ … chưa ban hành Bộ tiêu chí; đề nghị Thanh tra tỉnh hướng dẫn' : '');
+      'Ghi chú', 1000, !!l.lyDo, true);
     b += '</div>';
     if (l && l.khongDat) b += '<p class="muted">Vụ việc loại (5) không chấm điểm, kết quả "Không đạt".</p>';
-    if (choHd) b += '<div class="alert warn" style="margin-top:8px">Bộ, ngành chưa ban hành Bộ tiêu chí: đơn vị vẫn thống kê vụ việc, không chấm điểm, không tự vận dụng Bộ tiêu chí khác; ' +
-      'Thanh tra tỉnh sẽ hướng dẫn. Vụ việc này chưa có kết quả nên đơn vị chưa xếp loại được (Mục IV.4 Hướng dẫn).</div>';
-    else if (l && l.cham && v.boTieuChi) b += chamHtml(v);
+    if (l && l.cham && v.boTieuChi) b += chamHtml(v);
     else if (l && l.cham) b += '<p class="muted" style="margin-top:8px">Chọn Bộ tiêu chí áp dụng để chấm điểm.</p>';
-    if (l && (l.cham || l.daCo) && !choHd) b += tepVvHtml(v);
+    if (l && (l.cham || l.daCo)) b += tepVvHtml(v);
     if (hs.duocSua) b += '<div style="margin-top:10px"><button class="btn do nho" type="button" data-xoavv="1">Bỏ vụ việc này</button></div>';
     return '<details class="vv2" data-id="' + esc(v.id) + '"' + (v.__mo ? ' open' : '') + '><summary><span class="ma">' + esc(v.maSo || 'Chưa có mã số') + '</span>' +
       '<span class="ten">' + esc(v.ten || '(chưa ghi tên vụ việc)') + '</span>' +
@@ -204,7 +201,7 @@
   function kqHtml(v) {
     var l = gtLoai(v.loai), kq = gtKetQua(v), coDiem = kq && !l.khongDat;
     return kq ? '<span class="badge ' + (kq === 'Đạt' ? 'ok' : 'err') + '">' + (coDiem ? gtSo2(gtNum(v.diem)) + ' điểm - ' : '') + kq + '</span>' :
-      l && l.tinh ? '<span class="badge warn">' + (l.cham && v.boTieuChi === 'CHUA' ? 'Chờ hướng dẫn' : l.cham ? 'Chưa chấm đủ điểm' : 'Chưa có điểm') + '</span>' : '';
+      l && l.tinh ? '<span class="badge warn">' + (l.cham ? 'Chưa chấm đủ điểm' : 'Chưa có điểm') + '</span>' : '';
   }
 
   // ---------------- Chấm điểm theo tiêu chí ----------------

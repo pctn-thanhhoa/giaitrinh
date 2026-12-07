@@ -28,7 +28,7 @@ window.GT_MAU = {
    },
    "chiDao": "Giám đốc Sở giao Văn phòng Sở làm đầu mối; các phòng chuyên môn, đơn vị trực thuộc rà soát, thống kê vụ việc, yêu cầu giải trình thuộc phạm vi phụ trách; cá nhân có vụ việc tự chấm điểm, lập báo cáo tổng hợp theo Mẫu TT-02.\nVăn phòng Sở tổng hợp, kiểm tra phiếu chấm điểm, tài liệu kiểm chứng; Giám đốc Sở họp xem xét, thống nhất kết quả ngày 17/12/2026.",
    "uuDiem": "Các yêu cầu giải trình được tiếp nhận, phân công xử lý kịp thời; văn bản giải trình nêu đủ căn cứ pháp lý, thẩm quyền và nội dung yêu cầu; tài liệu kiểm chứng được lưu đầy đủ theo từng vụ việc.",
-   "hanChe": "01 vụ việc giải trình quá thời hạn; 01 vụ việc không thực hiện giải trình trong năm; 01 vụ việc thuộc lĩnh vực chưa có Bộ tiêu chí nên chưa chấm điểm, chưa xếp loại được; một số văn bản giải trình chưa làm rõ trách nhiệm của bộ phận phối hợp.",
+   "hanChe": "01 vụ việc giải trình quá thời hạn; 01 vụ việc không thực hiện giải trình trong năm; một số văn bản giải trình chưa làm rõ trách nhiệm của bộ phận phối hợp.",
    "trachNhiem": "Trách nhiệm thuộc phòng chuyên môn được giao chủ trì và cá nhân trực tiếp tham mưu đối với 03 vụ việc được đánh giá \"Không đạt\".",
    "xuLy": "Giám đốc Sở đã yêu cầu các cá nhân có liên quan kiểm điểm, rút kinh nghiệm; chưa đến mức xử lý kỷ luật.",
    "khacPhuc": "Hoàn thành giải trình vụ việc quá hạn trước ngày 31/12/2026; bổ sung quy trình tiếp nhận, theo dõi thời hạn giải trình trên phần mềm quản lý văn bản.",
@@ -327,17 +327,6 @@ window.GT_MAU = {
     "diem": 60,
     "stt": 11,
     "maSo": "GT26.SOA.011"
-   },
-   {
-    "id": "mauco012",
-    "phan": "I",
-    "ten": "Yêu cầu giải trình về việc thẩm định dự toán kinh phí sự nghiệp năm 2026 của Trung tâm Y",
-    "chuThe": "Sở A (đơn vị mẫu)",
-    "loai": 2,
-    "ghiChu": "Lĩnh vực … (giả định để minh họa): Bộ … quản lý lĩnh vực chưa ban hành Bộ tiêu chí; đề nghị Thanh tra tỉnh hướng dẫn",
-    "boTieuChi": "CHUA",
-    "stt": 12,
-    "maSo": "GT26.SOA.012"
    }
   ],
   "files": {
@@ -554,7 +543,7 @@ window.GT_MAU = {
      "moTa": "Báo cáo kết quả đánh giá (đã ký)",
      "thoiGian": "18/12/2026 09:52",
      "url": "mau/GT26.SOA-BAOCAO.pdf",
-     "kb": 368
+     "kb": 367
     },
     {
      "fileId": "mau-GT26.SOA-MAU03.pdf",
@@ -563,7 +552,7 @@ window.GT_MAU = {
      "moTa": "Mẫu số 03 (đã ký)",
      "thoiGian": "18/12/2026 10:03",
      "url": "mau/GT26.SOA-MAU03.pdf",
-     "kb": 299
+     "kb": 296
     },
     {
      "fileId": "mau-GT26.SOA-MAU04.pdf",
@@ -572,7 +561,7 @@ window.GT_MAU = {
      "moTa": "Mẫu số 04 (đã ký)",
      "thoiGian": "18/12/2026 10:15",
      "url": "mau/GT26.SOA-MAU04.pdf",
-     "kb": 320
+     "kb": 321
     },
     {
      "fileId": "mau-GT26.SOA-CANHAN.pdf",
