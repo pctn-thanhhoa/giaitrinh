@@ -349,7 +349,7 @@
     $('#btnThoat').textContent = 'Quay lại trang đăng nhập';
     $('#btnThoat').addEventListener('click', function () { location.href = 'index.html' + (DEMO ? '?demo=1' : ''); });
     var s = document.createElement('script');
-    var pb = location.search.match(/[?&]v=([w-]+)/);
+    var pb = location.search.match(/[?&]v=([0-9a-f]+)/);
     s.src = 'mau/mau-du-lieu.js' + (pb ? '?v=' + pb[1] : '');
     s.onload = function () {
       var h = JSON.parse(JSON.stringify(window.GT_MAU[MAU]));
