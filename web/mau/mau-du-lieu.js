@@ -32,7 +32,7 @@ window.GT_MAU = {
    "trachNhiem": "Trách nhiệm thuộc phòng chuyên môn được giao chủ trì và cá nhân trực tiếp tham mưu đối với 03 vụ việc được đánh giá \"Không đạt\".",
    "xuLy": "Giám đốc Sở đã yêu cầu các cá nhân có liên quan kiểm điểm, rút kinh nghiệm; chưa đến mức xử lý kỷ luật.",
    "khacPhuc": "Hoàn thành giải trình vụ việc quá hạn trước ngày 31/12/2026; bổ sung quy trình tiếp nhận, theo dõi thời hạn giải trình trên phần mềm quản lý văn bản.",
-   "kienNghi": "Đề nghị Thanh tra tỉnh tổ chức tập huấn cách chấm điểm theo Bộ tiêu chí cho công chức đầu mối của các sở, ngành."
+   "kienNghi": "Đề nghị UBND tỉnh chỉ đạo bổ sung chức năng tiếp nhận, theo dõi thời hạn giải quyết yêu cầu giải trình trên Hệ thống quản lý văn bản và điều hành của tỉnh để thuận lợi cho việc thống kê, đánh giá hằng năm."
   },
   "vuViec": [
    {
