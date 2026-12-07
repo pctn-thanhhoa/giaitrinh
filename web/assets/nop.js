@@ -14,6 +14,17 @@
   /** Biểu mẫu trống trong bộ Hướng dẫn của Thanh tra tỉnh (thư mục web/bieu-mau). */
   var BIEU_MAU = [['Mau_TT-01.docx', 'Mẫu TT-01'], ['Mau_TT-02.docx', 'Mẫu TT-02'], ['Mau_TT-03.docx', 'Mẫu TT-03'], ['Mau_so_05.docx', 'Mẫu số 05'],
     ['Mau_so_06.docx', 'Mẫu số 06'], ['Mau_so_07.docx', 'Mẫu số 07']];
+  /** Nút tải biểu mẫu trống (Word) theo tên mẫu, ví dụ 'Mẫu số 05'. */
+  function nutMau(ten) {
+    var x = BIEU_MAU.filter(function (m) { return m[1] === ten; })[0];
+    return x ? '<a class="btn vien nho" href="bieu-mau/' + x[0] + '" download>Tải ' + esc(ten) + ' (trống)</a>' : '';
+  }
+  /** Hộp hướng dẫn biểu mẫu cuối mỗi nhóm vụ việc ở mục 3. */
+  function hdMau(tieuDe, dong) {
+    return '<div class="hd-mau"><b>' + tieuDe + '</b><ul>' + dong.map(function (d) {
+      return '<li>' + d[0] + (d[1] ? '<div class="tools" style="margin-top:4px">' + d[1].map(nutMau).join('') + '</div>' : '') + '</li>';
+    }).join('') + '</ul></div>';
+  }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function msg(t, kind) {
     $('#msg').innerHTML = t ? '<span class="badge ' + ({ ok: 'ok', err: 'err', warn: 'warn' }[kind] || 'blue') + '" style="white-space:normal">' + esc(t) + '</span>' : '';
@@ -102,8 +113,17 @@
     h += '<div class="card"><h2>3. Danh mục vụ việc, yêu cầu giải trình (Mẫu số 04)</h2><div id="dmHd"></div>' +
       '<div class="nhom2">I. Vụ việc cơ quan, tổ chức, đơn vị phải giải trình</div><div id="dsI"></div>' +
       (hs.duocSua ? '<button class="btn vien nho" type="button" data-them="I">+ Thêm vụ việc của cơ quan, đơn vị</button>' : '') +
+      hdMau('Biểu mẫu cho vụ việc của cơ quan, đơn vị', [
+        ['Mỗi vụ việc loại (2), (4), (7) lập 01 <b>phiếu chấm điểm</b>: <b>Mẫu TT-03</b> nếu áp dụng Bộ tiêu chí tại Quyết định số 968/QĐ-TTCP; <b>Mẫu số 07</b> nếu áp dụng Bộ tiêu chí khác. ' +
+          'Cách làm: chấm điểm ngay trong vụ việc → bấm "Tải phiếu chấm điểm (Word) để ký" (phiếu đã điền sẵn điểm) → ký → lưu PDF → tải lên tại chính vụ việc đó, loại tệp "Phiếu chấm điểm". ' +
+          'Mẫu trống dưới đây chỉ dùng khi đơn vị muốn tự lập phiếu.', ['Mẫu TT-03', 'Mẫu số 07']]]) +
       '<div class="nhom2">II. Vụ việc của cá nhân</div><div id="dsII"></div>' +
-      (hs.duocSua ? '<button class="btn vien nho" type="button" data-them="II">+ Thêm vụ việc của cá nhân</button>' : '') + '</div>';
+      (hs.duocSua ? '<button class="btn vien nho" type="button" data-them="II">+ Thêm vụ việc của cá nhân</button>' : '') +
+      hdMau('Biểu mẫu cho vụ việc của cá nhân', [
+        ['Mỗi vụ việc loại (2), (4), (7) lập 01 <b>phiếu chấm điểm</b>: <b>Mẫu TT-01</b> (Quyết định số 968/QĐ-TTCP) hoặc <b>Mẫu số 06</b> (Bộ tiêu chí khác). ' +
+          'Cách làm như vụ việc của cơ quan, đơn vị: chấm điểm trong vụ việc → tải phiếu đã điền sẵn → ký → tải PDF lên tại vụ việc.', ['Mẫu TT-01', 'Mẫu số 06']],
+        ['Mỗi cá nhân có vụ việc lập 01 <b>báo cáo tổng hợp của cá nhân</b>: <b>Mẫu TT-02</b> (Quyết định số 968/QĐ-TTCP) hoặc <b>Mẫu số 05</b> (Bộ tiêu chí khác). ' +
+          'Hệ thống lập sẵn Mẫu TT-02 từ dữ liệu đã nhập (nút tên từng cá nhân tại mục 6). Cá nhân ký, lưu PDF, tải lên tại mục 7, loại "Báo cáo tổng hợp của cá nhân".', ['Mẫu TT-02', 'Mẫu số 05']]]) + '</div>';
 
     h += '<div class="card"><h2 id="m03Td">4. Biểu tổng hợp số liệu (Mẫu số 03)</h2><p class="muted">Hệ thống tự tính từ Danh mục vụ việc; đơn vị không nhập. Cột "Số liệu" là số vụ việc, không phải điểm.</p><div id="m03"></div></div>';
 
@@ -115,8 +135,7 @@
       '<button class="btn" type="button" data-xuat="mau04">Mẫu số 04</button>' +
       '<button class="btn vien" type="button" data-xuat="dmkc" id="btnDmkc">Danh mục tài liệu kiểm chứng (Mẫu DMKC)</button></div>' +
       '<div id="xuatCn"></div>' +
-      '<p class="muted" style="margin-top:10px">Phiếu chấm điểm của từng vụ việc: tải tại vụ việc ở mục 3. Biểu mẫu trống (Word) theo bộ Hướng dẫn: ' +
-      BIEU_MAU.map(function (x) { return '<a href="bieu-mau/' + x[0] + '" download>' + esc(x[1]) + '</a>'; }).join(', ') + '.</p></div>';
+      '<p class="muted" style="margin-top:10px">Phiếu chấm điểm (Mẫu TT-01, TT-03, số 06, số 07) tải tại từng vụ việc ở mục 3; mẫu trống và hướng dẫn ở cuối mỗi nhóm vụ việc của mục 3.</p></div>';
 
     h += '<div class="card"><h2>7. Tải lên báo cáo, biểu mẫu đã ký</h2><p class="muted">Chỉ nhận tệp PDF, mỗi tệp không quá ' + GT_FILE_MB + ' MB. Hệ thống tự đặt lại tên tệp.</p><div id="tepDv"></div></div>';
 
@@ -195,9 +214,10 @@
       '<div class="rong"><label>Loại vụ việc <span class="req">*</span></label><select data-vv="loai"' + d + '><option value="">-- Chọn loại vụ việc --</option>' +
       GT_LOAI.map(function (x) { return '<option value="' + x.v + '"' + (l && l.v === x.v ? ' selected' : '') + '>(' + x.v + ') ' + esc(x.t) + '</option>'; }).join('') + '</select></div>';
     if (l && l.tinh) {
+      if (!v.boTieuChi) v.boTieuChi = '968';   // mặc định Bộ tiêu chí tại Quyết định số 968/QĐ-TTCP
       var bo = GT_BO_TIEU_CHI, chon = bo.filter(function (x) { return x.k === v.boTieuChi; })[0];
       b += '<div class="rong"><label>Bộ tiêu chí áp dụng <span class="req">*</span> <span class="muted">(xác định theo lĩnh vực của quyết định, hành vi phải giải trình, không theo tên cơ quan)</span></label>' +
-        '<select data-vv="boTieuChi"' + d + '><option value="">-- Chọn Bộ tiêu chí --</option>' + bo.map(function (x) {
+        '<select data-vv="boTieuChi"' + d + '>' + bo.map(function (x) {
           return '<option value="' + x.k + '"' + (x === chon ? ' selected' : '') + '>' + esc(x.t) + ' - ' + esc(x.moTa) + '</option>';
         }).join('') + '</select>' + (chon ? '<div class="muted" style="margin-top:3px">' + esc(chon.moTa) + '.</div>' : '') + '</div>' +
         (v.boTieuChi === 'KHAC' ? inp('tenBoTieuChi', 'Tên Bộ tiêu chí áp dụng (số, ngày văn bản ban hành)', 300, true, true,
@@ -284,7 +304,7 @@
         '<div><b>Tài liệu, số liệu phục vụ đánh giá:</b> ' + esc(t.taiLieu) + '</div></details></td><td class="so">' + td(t.toiDa) + '</td><td class="so">' + o(t) + '</td></tr>';
     }).join('');
     h += '<tr class="cha"><td>TỔNG ĐIỂM ĐÁNH GIÁ</td><td class="so">100</td><td class="so" data-tong="TONG">' + tongHtml(v, 'TONG') + '</td></tr></table>' +
-      '<div class="tools" style="margin-top:8px"><button class="btn nho" type="button" data-xuatphieu="1">Tải phiếu chấm điểm ' + tenMauPhieu(v) + ' (Word) để ký</button>' +
+      '<div class="tools" style="margin-top:8px"><button class="btn nho" type="button" data-xuatphieu="1">Tải phiếu chấm điểm ' + tenMauPhieu(v) + ' (Word) để ký</button>' + nutMau(tenMauPhieu(v)) +
       '<span class="muted">' + (khac ? 'Tệp Word là khung phiếu đã điền điểm theo nhóm; đơn vị ghi tiếp các tiêu chí thành phần theo Bộ tiêu chí của bộ, ngành. ' :
         'Phiếu điền sẵn điểm và danh sách tài liệu kiểm chứng đã tải lên. ') + 'Ký xong, lưu PDF và tải lên bên dưới (loại tệp "Phiếu chấm điểm").</span></div>';
     return h + '</div>';
@@ -452,7 +472,7 @@
     if (t.dataset.them) {
       var ph = t.dataset.them;
       st.vuViec.push({ id: 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8), phan: ph, ten: '', chuThe: ph === 'I' ? hs.donVi.ten : '',
-        noiCongTac: ph === 'II' ? hs.donVi.ten : '', loai: '', boTieuChi: '', ghiChu: '', __mo: true });
+        noiCongTac: ph === 'II' ? hs.donVi.ten : '', loai: '', boTieuChi: '968', ghiChu: '', __mo: true });
       docMo(); renderDs(); danhDau(); return;
     }
     if (t.dataset.xoavv) {

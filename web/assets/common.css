@@ -116,3 +116,6 @@ table.tc.qt td,table.tc.qt th{white-space:nowrap}table.tc.qt td:nth-child(2){whi
 table.tc.qt th:nth-child(n+2),table.tc.qt td.so{width:auto}
 details.vv-rs{border:1px solid #e2e8f0;border-radius:8px;padding:8px 12px;margin:8px 0}details.vv-rs summary{cursor:pointer}
 .card.ra-soat{border-color:#f59e0b;background:#fffdf5}
+.hd-mau{background:#f0f9ff;border:1px solid #bae6fd;border-radius:8px;padding:8px 12px;margin:10px 0 4px;font-size:13.5px}
+.hd-mau ul{margin:4px 0 0;padding-left:18px}.hd-mau li{margin:4px 0}
+a.btn{text-decoration:none}
