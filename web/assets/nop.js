@@ -60,8 +60,9 @@
       '<p class="muted">Rà soát các vụ việc, yêu cầu giải trình phát sinh trong thời kỳ ' + esc(String(hs.kySoLieu).replace(' - ', ' đến hết ngày ')) +
       ' và vụ việc từ năm trước chưa đánh giá chuyển sang. Đánh dấu các nguồn thông tin đã rà soát:</p><div class="nguon">' +
       GT_NGUON.map(function (n) { return '<label><input type="checkbox" data-nguon="' + n.k + '"' + (k.nguon[n.k] ? ' checked' : '') + dis() + '> ' + esc(n.t) + '</label>'; }).join('') + '</div>' +
-      '<div class="grid" style="max-width:520px;margin-top:8px"><div><label>Rà soát từ ngày</label><input data-kk="tuNgay" placeholder="dd/mm/2026" maxlength="10" value="' + esc(k.tuNgay || '') + '"' + dis() + '></div>' +
-      '<div><label>đến ngày</label><input data-kk="denNgay" placeholder="dd/mm/2026" maxlength="10" value="' + esc(k.denNgay || '') + '"' + dis() + '></div></div>' +
+      '<div class="grid" style="max-width:520px;margin-top:8px"><div><label>Đơn vị tiến hành rà soát từ ngày <span class="muted">(không bắt buộc)</span></label><input data-kk="tuNgay" placeholder="dd/mm/2026" maxlength="10" value="' + esc(k.tuNgay || '') + '"' + dis() + '></div>' +
+      '<div><label>đến ngày <span class="muted">(không bắt buộc)</span></label><input data-kk="denNgay" placeholder="dd/mm/2026" maxlength="10" value="' + esc(k.denNgay || '') + '"' + dis() + '></div></div>' +
+      '<p class="muted" style="margin:4px 0 0">Thời kỳ số liệu đã cố định theo Kế hoạch, đơn vị không phải nhập. Hai ô trên là ngày đơn vị thực tế tiến hành rà soát, dùng để ghi vào Mục I báo cáo; để trống thì báo cáo chừa chỗ để ghi sau.</p>' +
       '<div class="chon">' +
       '<label class="' + (k.ketQua === 'KHONG' ? 'on' : '') + '"><input type="radio" name="kq" value="KHONG"' + (k.ketQua === 'KHONG' ? ' checked' : '') + dis() + '><span><b>Không có vụ việc phải đánh giá</b><br>' +
       '<span class="muted">Không phát sinh vụ việc, yêu cầu giải trình; hoặc chỉ có vụ việc không đáp ứng điều kiện giải trình (loại 1), vụ việc còn trong thời hạn chuyển sang năm 2027 (loại 6).</span></span></label>' +
