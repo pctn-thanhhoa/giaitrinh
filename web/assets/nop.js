@@ -269,13 +269,18 @@
     }).join('') + '</ul>' : '<p class="muted">Chưa có tệp.</p>';
   }
 
+  /** Khóa hàng chờ tải tệp của vụ việc: mã số nếu đã có, nếu chưa thì theo id (tệp được tải lên ngay sau khi gửi dữ liệu). */
+  function khoaCho(v) { return v.maSo || 'id:' + v.id; }
   function tepVvHtml(v) {
-    var h = '<div class="files"><b>Phiếu chấm điểm và tài liệu kiểm chứng</b>';
-    if (!v.maSo) return h + '<p class="muted">Bấm "Gửi dữ liệu" để hệ thống cấp mã số vụ việc, sau đó tải tệp lên.</p></div>';
-    h += '<div data-tep="' + esc(v.maSo) + '">' + tepHtml((hs.files || {})[v.maSo] || []) + '</div>';
-    if (hs.duocSua) h += '<p class="muted">Có thể gộp toàn bộ hồ sơ của vụ việc vào một tệp PDF (loại "Hồ sơ vụ việc / tài liệu dùng cho nhiều tiêu chí"); không bắt buộc tách theo từng tiêu chí.</p>' +
-      '<div class="up"><div><label>Chọn một hoặc nhiều tệp PDF</label><input type="file" accept="application/pdf,.pdf" multiple data-chon="' + esc(v.maSo) + '"></div></div>' +
-      '<div data-cho="' + esc(v.maSo) + '">' + choHtml(v.maSo) + '</div>';
+    var h = '<div class="files"><b>Tải lên phiếu chấm điểm (đã ký) và tài liệu kiểm chứng</b>', k = khoaCho(v);
+    if (v.maSo) h += '<div data-tep="' + esc(v.maSo) + '">' + tepHtml((hs.files || {})[v.maSo] || []) + '</div>';
+    var ghi = '<p class="muted">Có thể gộp toàn bộ hồ sơ của vụ việc vào một tệp PDF (loại "Hồ sơ vụ việc / tài liệu dùng cho nhiều tiêu chí"); không bắt buộc tách theo từng tiêu chí.' +
+      (v.maSo ? '' : ' Vụ việc chưa có mã số: tệp đã chọn được tải lên ngay sau khi bấm "Gửi dữ liệu".') + '</p>';
+    if (hs.duocSua) h += ghi +
+      '<div class="up"><div><label>Chọn một hoặc nhiều tệp PDF</label><input type="file" accept="application/pdf,.pdf" multiple data-chon="' + esc(k) + '"></div></div>' +
+      '<div data-cho="' + esc(k) + '">' + choHtml(k) + '</div>';
+    else if (MAU) h += ghi + '<div class="up"><div><label>Chọn một hoặc nhiều tệp PDF</label><input type="file" disabled></div></div>' +
+      '<p class="muted"><i>Trang mẫu chỉ để xem. Trên trang của đơn vị: chấm điểm, bấm "Tải phiếu chấm điểm (Word) để ký", ký rồi chuyển sang PDF; chọn tệp phiếu và tài liệu kiểm chứng tại ô này, ghi tên tài liệu, bấm "Tải lên".</i></p>';
     return h + '</div>';
   }
 
@@ -284,22 +289,39 @@
   function choHtml(maSo) {
     var l = CHO[maSo] || [];
     if (!l.length) return '';
+    var chuaMa = /^id:/.test(maSo);
     return '<table class="cho"><tr><th>Tệp đã chọn</th><th>Loại tệp</th><th>Tên tài liệu (tên loại, số, ngày, cơ quan ban hành)</th></tr>' + l.map(function (x, i) {
       return '<tr><td>' + esc(x.file.name) + ' <span class="muted">(' + Math.max(1, Math.round(x.file.size / 1024)) + ' KB)</span></td>' +
         '<td><select data-choi="' + i + '" data-chok="loai">' + GT_TEP_VU_VIEC.map(function (k) {
           return '<option value="' + k + '"' + (x.loai === k ? ' selected' : '') + '>' + (GT_TEP_NHAN[k] ? esc(GT_TEP_NHAN[k]) : 'Tài liệu kiểm chứng tiêu chí ' + k) + '</option>';
         }).join('') + '</select></td>' +
         '<td><input data-choi="' + i + '" data-chok="moTa" maxlength="300" placeholder="Ví dụ: Văn bản giải trình số …, ngày … của …" value="' + esc(x.moTa) + '"></td></tr>';
-    }).join('') + '</table><div class="tools" style="margin-top:6px"><button class="btn nho" type="button" data-tailen="' + esc(maSo) + '">Tải lên ' + l.length + ' tệp</button>' +
+    }).join('') + '</table><div class="tools" style="margin-top:6px"><button class="btn nho" type="button" data-tailen="' + esc(maSo) + '">' + (chuaMa ? 'Gửi dữ liệu và tải lên ' : 'Tải lên ') + l.length + ' tệp</button>' +
       '<button class="btn phu nho" type="button" data-bochon="' + esc(maSo) + '">Bỏ chọn</button></div>';
   }
   function veCho(maSo) {
     document.querySelectorAll('[data-cho]').forEach(function (b) { if (b.dataset.cho === maSo) b.innerHTML = choHtml(maSo); });
   }
+  function thieuMoTa(k) {
+    var thieu = (CHO[k] || []).filter(function (x) { return x.loai !== 'PHIEU' && !x.moTa.trim(); });
+    if (thieu.length) msg('Ghi tên tài liệu (tên loại, số, ngày, cơ quan ban hành) cho tệp "' + thieu[0].file.name + '".', 'warn');
+    return thieu.length > 0;
+  }
+  /** Sau khi gửi dữ liệu: chuyển tệp chờ của vụ việc mới sang mã số vừa cấp và tải lên. */
+  function taiChoSauGui() {
+    Object.keys(CHO).forEach(function (k) {
+      if (!/^id:/.test(k) || !(CHO[k] || []).length) return;
+      var v = st.vuViec.filter(function (x) { return 'id:' + x.id === k; })[0];
+      if (!v || !v.maSo) return;
+      CHO[v.maSo] = (CHO[v.maSo] || []).concat(CHO[k]); delete CHO[k];
+      veCho(v.maSo);
+      if (!thieuMoTa(v.maSo)) taiLenCho(v.maSo, { disabled: false });
+    });
+  }
   function taiLenCho(maSo, nut) {
     var l = CHO[maSo] || [], maxB = GT_FILE_MB * 1024 * 1024, chain = Promise.resolve(), conLai = [];
-    var thieu = l.filter(function (x) { return x.loai !== 'PHIEU' && !x.moTa.trim(); });
-    if (thieu.length) { msg('Ghi tên tài liệu (tên loại, số, ngày, cơ quan ban hành) cho tệp "' + thieu[0].file.name + '".', 'warn'); return; }
+    if (/^id:/.test(maSo)) { if (!thieuMoTa(maSo)) gui(); return; }
+    if (thieuMoTa(maSo)) return;
     nut.disabled = true;
     l.forEach(function (x) {
       chain = chain.then(function () {
@@ -506,6 +528,7 @@
       st.vuViec.forEach(function (v) { if (mo[v.id]) v.__mo = true; });
       renderDs();
       msg(r.message, st.keKhai.ketQua ? 'ok' : 'warn');
+      taiChoSauGui();
     }).catch(function (er) { msg(er.message, 'err'); }).then(function () { busy = false; $('#btnGui').disabled = false; });
   }
 
