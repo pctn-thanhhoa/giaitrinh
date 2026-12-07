@@ -47,7 +47,7 @@
     var h = '';
     if (!hs.duocSua) h += '<div class="alert warn">' + esc(hs.lyDoKhoa) + '</div>';
     h += '<div class="card"><div class="tools"><span class="badge ' + (tt === 'Đã gửi' ? 'ok' : tt === 'Đang nhập' ? 'warn' : '') + '">' + esc(tt) + (hs.donVi.nopLuc ? ' lúc ' + esc(hs.donVi.nopLuc) : '') + '</span>' +
-      '<span class="muted">Thời kỳ số liệu: ' + esc(hs.kySoLieu) + '. Hạn gửi: ' + esc(hs.hanNop) + '. Trước hạn, đơn vị sửa và gửi lại bao nhiêu lần cũng được.</span></div>'
+      '<span class="muted">Thời kỳ số liệu: ' + esc(hs.kySoLieu) + '. Hạn gửi: ' + esc(hs.hanNop) + '. Trước hạn, đơn vị sửa và gửi lại bao nhiêu lần cũng được.</span></div>' +
       '</div>';
 
     h += '<div class="card"><h2>1. Công chức đầu mối</h2><div class="grid">' +
