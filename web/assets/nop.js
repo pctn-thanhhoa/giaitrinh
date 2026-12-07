@@ -43,6 +43,10 @@
   /** Hồ sơ theo bản đang sửa (dùng để xuất Word và tính Mẫu số 03). */
   function banNhap() { return { donVi: hs.donVi, keKhai: st.keKhai, vuViec: st.vuViec, files: hs.files || {} }; }
   function dis() { return hs.duocSua ? '' : ' disabled'; }
+  /** Danh sách loại vụ việc kèm tên đầy đủ, để đơn vị không phải tra lại Hướng dẫn. */
+  function dsLoai(ds) {
+    return '<ul class="ds-loai">' + ds.map(function (v) { return '<li>Loại (' + v + ') - ' + esc(gtLoai(v).t) + '</li>'; }).join('') + '</ul>';
+  }
 
   // ---------------- Dựng trang ----------------
   function render() {
@@ -65,9 +69,9 @@
       GT_NGUON.map(function (n) { return '<label><input type="checkbox" data-nguon="' + n.k + '"' + (k.nguon[n.k] ? ' checked' : '') + dis() + '> ' + esc(n.t) + '</label>'; }).join('') + '</div>' +
       '<div class="chon">' +
       '<label class="' + (k.ketQua === 'KHONG' ? 'on' : '') + '"><input type="radio" name="kq" value="KHONG"' + (k.ketQua === 'KHONG' ? ' checked' : '') + dis() + '><span><b>Không có vụ việc phải đánh giá</b><br>' +
-      '<span class="muted">Không phát sinh vụ việc, yêu cầu giải trình; hoặc chỉ có vụ việc không đáp ứng điều kiện giải trình (loại 1), vụ việc còn trong thời hạn chuyển sang năm 2027 (loại 6).</span></span></label>' +
+      '<span class="muted">Không phát sinh vụ việc, yêu cầu giải trình; hoặc chỉ có vụ việc thuộc các loại sau:' + dsLoai([1, 6]) + '</span></span></label>' +
       '<label class="' + (k.ketQua === 'CO' ? 'on' : '') + '"><input type="radio" name="kq" value="CO"' + (k.ketQua === 'CO' ? ' checked' : '') + dis() + '><span><b>Có vụ việc phải đánh giá</b><br>' +
-      '<span class="muted">Có ít nhất một vụ việc loại (2), (3), (4), (5) hoặc (7).</span></span></label></div>' +
+      '<span class="muted">Có ít nhất một vụ việc thuộc các loại sau:' + dsLoai([2, 3, 4, 5, 7]) + '</span></span></label></div>' +
       '<div id="huongDanKq"></div></div>';
 
     h += '<div class="card"><h2>3. Danh mục vụ việc, yêu cầu giải trình (Mẫu số 04)</h2><div id="dmHd"></div>' +
