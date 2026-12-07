@@ -47,9 +47,8 @@
     var h = '';
     if (!hs.duocSua) h += '<div class="alert warn">' + esc(hs.lyDoKhoa) + '</div>';
     h += '<div class="card"><div class="tools"><span class="badge ' + (tt === 'Đã gửi' ? 'ok' : tt === 'Đang nhập' ? 'warn' : '') + '">' + esc(tt) + (hs.donVi.nopLuc ? ' lúc ' + esc(hs.donVi.nopLuc) : '') + '</span>' +
-      '<span class="muted">Thời kỳ số liệu: ' + esc(hs.kySoLieu) + '. Hạn gửi: ' + esc(hs.hanNop) + '. Trước hạn, đơn vị sửa và gửi lại bao nhiêu lần cũng được.</span></div>' +
-      '<div class="alert warn" style="margin-bottom:0"><b>Lưu ý bảo mật:</b> không tải lên tài liệu thuộc bí mật nhà nước; không ghi họ tên, địa chỉ người tố cáo tại bất kỳ ô nào và trong tên tài liệu; ' +
-      'tên vụ việc nêu ngắn gọn, không làm lộ bí mật cá nhân.</div></div>';
+      '<span class="muted">Thời kỳ số liệu: ' + esc(hs.kySoLieu) + '. Hạn gửi: ' + esc(hs.hanNop) + '. Trước hạn, đơn vị sửa và gửi lại bao nhiêu lần cũng được.</span></div>'
+      '</div>';
 
     h += '<div class="card"><h2>1. Công chức đầu mối</h2><div class="grid">' +
       '<div><label>Họ và tên <span class="req">*</span></label><input data-tt="dauMoi" maxlength="100" value="' + esc(st.thongTin.dauMoi) + '"' + dis() + '></div>' +
@@ -148,7 +147,7 @@
       return '<div' + (rong ? ' class="rong"' : '') + '><label>' + nhanO + (req ? ' <span class="req">*</span>' : '') + '</label><input data-vv="' + key + '" maxlength="' + max +
         '" placeholder="' + esc(goiY || '') + '" value="' + esc(v[key] == null ? '' : v[key]) + '"' + d + '></div>';
     };
-    var b = '<div class="vv-grid">' + inp('ten', 'Tên vụ việc, yêu cầu giải trình', 400, true, true, 'Nêu ngắn gọn; không ghi danh tính người tố cáo') +
+    var b = '<div class="vv-grid">' + inp('ten', 'Tên vụ việc, yêu cầu giải trình', 400, true, true, 'Chỉ nêu ngắn gọn tên vụ việc') +
       inp('chuThe', caNhan ? 'Họ tên, chức vụ cá nhân được yêu cầu giải trình' : 'Cơ quan, tổ chức, đơn vị được yêu cầu giải trình', 200, true) +
       (caNhan ? inp('noiCongTac', 'Cơ quan, đơn vị nơi cá nhân công tác', 200) : '') +
       '<div class="rong"><label>Loại vụ việc <span class="req">*</span></label><select data-vv="loai"' + d + '><option value="">-- Chọn loại vụ việc --</option>' +
@@ -188,7 +187,7 @@
     if (hs.duocSua) h += '<div class="up"><div><label>Loại tệp</label><select data-loaitep="1">' + GT_TEP_VU_VIEC.map(function (k) {
       return '<option value="' + k + '">' + (GT_TEP_NHAN[k] ? esc(GT_TEP_NHAN[k]) : 'Tài liệu kiểm chứng tiêu chí ' + k) + '</option>';
     }).join('') + '</select></div>' +
-      '<div style="flex:1;min-width:220px"><label>Tên tài liệu (tên loại, số, ngày, cơ quan ban hành)</label><input data-mota="1" maxlength="300" placeholder="Không ghi danh tính người tố cáo"></div>' +
+      '<div style="flex:1;min-width:220px"><label>Tên tài liệu (tên loại, số, ngày, cơ quan ban hành)</label><input data-mota="1" maxlength="300" placeholder="Ví dụ: Văn bản giải trình số …, ngày … của …"></div>' +
       '<div><label>Chọn tệp PDF</label><input type="file" accept="application/pdf,.pdf" multiple data-up="' + esc(v.maSo) + '"></div></div>';
     return h + '</div>';
   }
