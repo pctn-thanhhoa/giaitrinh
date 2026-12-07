@@ -75,7 +75,7 @@
       '<div class="nhom2">II. Vụ việc của cá nhân</div><div id="dsII"></div>' +
       (hs.duocSua ? '<button class="btn vien nho" type="button" data-them="II">+ Thêm vụ việc của cá nhân</button>' : '') + '</div>';
 
-    h += '<div class="card"><h2>4. Biểu tổng hợp số liệu (Mẫu số 03) và xếp loại</h2><p class="muted">Hệ thống tự tính từ Danh mục vụ việc; đơn vị không nhập.</p><div id="m03"></div></div>';
+    h += '<div class="card"><h2 id="m03Td">4. Biểu tổng hợp số liệu (Mẫu số 03)</h2><p class="muted">Hệ thống tự tính từ Danh mục vụ việc; đơn vị không nhập. Cột "Số liệu" là số vụ việc, không phải điểm.</p><div id="m03"></div></div>';
 
     h += '<div class="card"><h2>5. Nội dung báo cáo</h2><div id="bcBox"></div></div>';
 
@@ -109,7 +109,8 @@
     var rows = GT_MAU03_DONG.map(function (d) {
       return '<tr class="' + (d[0].length <= 1 ? 'c1' : '') + '"><td>' + d[0] + '</td><td>' + esc(d[1]) + '</td><td class="so">' + m[d[0]] + '</td></tr>';
     }).join('');
-    var xl = !x.tong ? '<div class="alert info">Không có vụ việc được đánh giá: đơn vị không thuộc trường hợp xếp loại.</div>' :
+    $('#m03Td').textContent = '4. Biểu tổng hợp số liệu (Mẫu số 03)' + (x.tong ? ' và xếp loại' : '');
+    var xl = !x.tong ? '<div class="alert info"><b>Các số 0 trong biểu là số vụ việc, không phải điểm.</b> Đơn vị không có vụ việc được đánh giá nên không chấm điểm, không thuộc trường hợp xếp loại; không ghi "0 điểm" hay "Không đạt yêu cầu".</div>' :
       m.chuaCham ? '<div class="alert warn">Còn ' + m.chuaCham + ' vụ việc được đánh giá chưa ghi điểm nên chưa xếp loại được. Số vụ việc "Đạt" cộng "Không đạt" phải bằng chỉ tiêu (3).</div>' :
       '<div class="alert ok">Tỷ lệ vụ việc "Đạt": ' + x.dat + '/' + x.tong + ' = <b>' + gtSo2(x.tyLe) + '%</b>. Xếp loại cơ quan, đơn vị: <b>' + esc(x.xepLoai) + '</b> (kết quả tự đánh giá, chưa qua rà soát của Thanh tra tỉnh).</div>';
     var cn = gtXepLoaiCaNhan(ds);
