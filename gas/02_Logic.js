@@ -41,6 +41,13 @@ var GT_TEP_DON_VI = [
   { k: 'DMKC', t: 'Danh mục tài liệu kiểm chứng (bản đã ký)' }
 ];
 
+/** Bộ tiêu chí áp dụng cho vụ việc (Mục IV Hướng dẫn của Thanh tra tỉnh). */
+var GT_BO_TIEU_CHI = [
+  { k: '968', t: 'Quyết định số 968/QĐ-TTCP', moTa: 'Vụ việc thuộc lĩnh vực thanh tra, tiếp công dân, giải quyết khiếu nại, tố cáo, phòng, chống tham nhũng, tiêu cực' },
+  { k: 'KHAC', t: 'Bộ tiêu chí của bộ, ngành quản lý lĩnh vực', moTa: 'Vụ việc thuộc ngành, lĩnh vực khác: áp dụng Bộ tiêu chí do bộ, cơ quan ngang bộ quản lý ngành, lĩnh vực đó ban hành' },
+  { k: 'CHUA', t: 'Bộ, ngành chưa ban hành Bộ tiêu chí', moTa: 'Không chấm điểm, không tự vận dụng Bộ tiêu chí khác; ghi rõ tại ô Ghi chú để Thanh tra tỉnh hướng dẫn' }
+];
+
 /** Các ô văn bản của phần kê khai, báo cáo. */
 var GT_KE_KHAI_TEXT = ['chiDao', 'uuDiem', 'hanChe', 'trachNhiem', 'xuLy', 'khacPhuc', 'kienNghi'];
 
@@ -90,6 +97,7 @@ function gtKetQua(v) {
   var l = gtLoai(v.loai);
   if (!l || !l.tinh) return '';
   if (l.khongDat) return 'Không đạt';
+  if (l.cham && v.boTieuChi === 'CHUA') return '';
   if (gtBlank(v.diem)) return '';
   var d = gtNum(v.diem);
   if (isNaN(d)) return '';
@@ -98,7 +106,7 @@ function gtKetQua(v) {
 
 /**
  * Kiểm tra, chuẩn hóa danh mục vụ việc do trình duyệt gửi lên. Ném lỗi tiếng Việt nếu không hợp lệ.
- * Mỗi vụ việc: { id, stt, phan: 'I'|'II', ten, chuThe, noiCongTac, loai, boTieuChi: '968'|'KHAC', tenBoTieuChi, diem, vbDanhGia, ghiChu,
+ * Mỗi vụ việc: { id, stt, phan: 'I'|'II', ten, chuThe, noiCongTac, loai, boTieuChi: '968'|'KHAC'|'CHUA', tenBoTieuChi, diem, vbDanhGia, ghiChu,
  *   nguoiYeuCau, thoiGianGT, hinhThuc, cham: {mã tiêu chí: điểm} (Bộ tiêu chí 968), chamNhom: {A..E: điểm} (Bộ tiêu chí của bộ, ngành) }
  * Dùng các hàm của gas/03_TieuChi.js.
  */
@@ -123,7 +131,12 @@ function gtCleanVuViec(list) {
     o.ghiChu = s('ghiChu', 1000);
     if (l.lyDo && !o.ghiChu) throw new Error(n + 'vụ việc loại (' + l.v + ') phải ghi rõ lý do tại ô Ghi chú.');
     if (l.tinh) {
-      o.boTieuChi = r.boTieuChi === 'KHAC' ? 'KHAC' : '968';
+      o.boTieuChi = GT_BO_TIEU_CHI.some(function (b) { return b.k === r.boTieuChi; }) ? r.boTieuChi : '';
+      if (!o.boTieuChi) throw new Error(n + 'chưa chọn Bộ tiêu chí áp dụng.');
+      if (o.boTieuChi === 'CHUA') {
+        if (!l.cham) throw new Error(n + 'vụ việc loại (' + l.v + ') chọn Bộ tiêu chí theo quyết định, hành vi phải giải trình; trường hợp "bộ, ngành chưa ban hành Bộ tiêu chí" chỉ áp dụng cho vụ việc loại (2), (4), (7).');
+        if (!o.ghiChu) throw new Error(n + 'bộ, ngành chưa ban hành Bộ tiêu chí: ghi rõ lĩnh vực của vụ việc, bộ quản lý lĩnh vực tại ô Ghi chú.');
+      }
       if (o.boTieuChi === 'KHAC') {
         o.tenBoTieuChi = s('tenBoTieuChi', 300);
         if (!o.tenBoTieuChi) throw new Error(n + 'chưa ghi tên, số, ngày văn bản ban hành Bộ tiêu chí của bộ, ngành.');
@@ -133,7 +146,7 @@ function gtCleanVuViec(list) {
       o.vbDanhGia = s('vbDanhGia', 300);
       if (!o.vbDanhGia) throw new Error(n + 'vụ việc loại (3) phải ghi số, ngày văn bản kết quả đánh giá theo yêu cầu.');
     }
-    if (l.cham) {
+    if (l.cham && o.boTieuChi !== 'CHUA') {
       // Cách chấm điểm: bắt buộc chấm từng tiêu chí trên trang; tổng điểm do hệ thống cộng, không nhận tổng điểm gõ tay.
       var c;
       try {
@@ -161,12 +174,17 @@ function gtCleanVuViec(list) {
   });
 }
 
-/** Số liệu Mẫu số 03 từ danh mục vụ việc. chuaCham: số vụ việc được đánh giá nhưng chưa có điểm. */
+/**
+ * Số liệu Mẫu số 03 từ danh mục vụ việc. chuaCham: số vụ việc được đánh giá nhưng chưa có kết quả;
+ * choHuongDan: trong đó số vụ việc mà bộ, ngành chưa ban hành Bộ tiêu chí (chờ hướng dẫn của Thanh tra tỉnh).
+ */
 function gtMau03(list) {
-  var n = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0 }, dat = 0, khongDat = 0;
+  var n = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0 }, dat = 0, khongDat = 0, cho = 0;
   (list || []).forEach(function (v) {
-    if (!gtLoai(v.loai)) return;
+    var l = gtLoai(v.loai);
+    if (!l) return;
     n[v.loai]++;
+    if (l.cham && v.boTieuChi === 'CHUA') cho++;
     var kq = gtKetQua(v);
     if (kq === 'Đạt') dat++; else if (kq === 'Không đạt') khongDat++;
   });
@@ -179,6 +197,7 @@ function gtMau03(list) {
   m['3'] = m['1.2'] - m['1.2.1.4'] + m['2'];
   m['4'] = dat; m['5'] = khongDat;
   m.chuaCham = m['3'] - dat - khongDat;
+  m.choHuongDan = cho;
   return m;
 }
 
@@ -249,7 +268,7 @@ function gtCleanKeKhai(k) {
 if (typeof module !== 'undefined') {
   module.exports = {
     GT_NAM: GT_NAM, GT_FILE_MB: GT_FILE_MB, GT_LOAI: GT_LOAI, GT_NGUON: GT_NGUON, GT_TEP_VU_VIEC: GT_TEP_VU_VIEC, GT_TEP_NHAN: GT_TEP_NHAN, GT_TEP_DON_VI: GT_TEP_DON_VI,
-    GT_MAU03_DONG: GT_MAU03_DONG, gtLoai: gtLoai, gtNum: gtNum, gtMaSo: gtMaSo, gtTenTep: gtTenTep, gtSttTep: gtSttTep, gtKhongDau: gtKhongDau,
+    GT_MAU03_DONG: GT_MAU03_DONG, GT_BO_TIEU_CHI: GT_BO_TIEU_CHI, gtLoai: gtLoai, gtNum: gtNum, gtMaSo: gtMaSo, gtTenTep: gtTenTep, gtSttTep: gtSttTep, gtKhongDau: gtKhongDau,
     gtKetQua: gtKetQua, gtCleanVuViec: gtCleanVuViec, gtMau03: gtMau03, gtTyLe: gtTyLe, gtXepLoai: gtXepLoai, gtXepLoaiCaNhan: gtXepLoaiCaNhan,
     gtKhongPhaiDanhGia: gtKhongPhaiDanhGia, gtSo2: gtSo2, gtCleanKeKhai: gtCleanKeKhai
   };

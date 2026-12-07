@@ -43,6 +43,22 @@
   /** Hồ sơ theo bản đang sửa (dùng để xuất Word và tính Mẫu số 03). */
   function banNhap() { return { donVi: hs.donVi, keKhai: st.keKhai, vuViec: st.vuViec, files: hs.files || {} }; }
   function dis() { return hs.duocSua ? '' : ' disabled'; }
+  /** Bảng tiêu chí và điểm tối đa rút gọn (khoản 1 Mục V Hướng dẫn), mặc định đóng. */
+  function bangRutGon() {
+    var TC = GT_TIEU_CHI.TC, CN = GT_TIEU_CHI.CN, dong = [];
+    TC.forEach(function (t) {
+      if (/^A\.1\.\d|^B\.2\.\d/.test(t.ma)) return;            // bỏ tiểu mục, giữ tiêu chí thành phần
+      dong.push([t.ma === 'B.2-TC' ? 'B.2' : t.ma, t.ma === 'B.2-TC' ? 'Đối với cơ quan, tổ chức, đơn vị: ' + t.ten.replace(/^./, function (c) { return c.toLowerCase(); }) +
+        '. Đối với cá nhân: ' + CN.filter(function (x) { return x.ma === 'B.2-CN'; })[0].ten.replace(/^./, function (c) { return c.toLowerCase(); }) : (t.ma === 'Đ' ? t.ten + ' (đối với cơ quan, tổ chức, đơn vị)' : t.ten), t.toiDa, !t.cachTinh || t.ma.length === 1]);
+    });
+    CN.forEach(function (t) { if (/^E/.test(t.ma)) dong.push([t.ma, t.ma === 'E' ? t.ten + ' (đối với cá nhân)' : t.ten, t.toiDa, t.ma === 'E']); });
+    return '<details class="rut-gon"><summary>Xem tiêu chí và điểm tối đa (Bộ tiêu chí tại Quyết định số 968/QĐ-TTCP)</summary>' +
+      '<table class="tc"><tr><th>Mã</th><th>Tiêu chí</th><th>Điểm tối đa</th></tr>' + dong.map(function (r) {
+        return '<tr' + (/^[A-EĐ]$/.test(r[0]) ? ' class="cha"' : '') + '><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td><td class="so">' + String(r[2]).replace('.', ',') + '</td></tr>';
+      }).join('') + '<tr class="cha"><td></td><td>Tổng điểm tối đa (A + B + C + D + Đ hoặc E)</td><td class="so">100</td></tr></table>' +
+      '<p class="muted">Đ áp dụng cho phiếu của cơ quan, tổ chức, đơn vị (Mẫu TT-03); E áp dụng cho phiếu của cá nhân (Mẫu TT-01). Tiểu mục chi tiết và cách tính điểm hiển thị khi chấm điểm từng vụ việc. ' +
+      'Bộ tiêu chí của bộ, ngành: tiêu chí thành phần theo Bộ tiêu chí đó; điểm tối đa các nhóm A: 30, B: 20, C: 15, D: 25, E: 10.</p></details>';
+  }
   /** Danh sách loại vụ việc kèm tên đầy đủ, để đơn vị không phải tra lại Hướng dẫn. */
   function dsLoai(ds) {
     return '<ul class="ds-loai">' + ds.map(function (v) { return '<li>Loại (' + v + ') - ' + esc(gtLoai(v).t) + '</li>'; }).join('') + '</ul>';
@@ -74,7 +90,7 @@
       '<span class="muted">Có ít nhất một vụ việc thuộc các loại sau:' + dsLoai([2, 3, 4, 5, 7]) + '</span></span></label></div>' +
       '<div id="huongDanKq"></div></div>';
 
-    h += '<div class="card"><h2>3. Danh mục vụ việc, yêu cầu giải trình (Mẫu số 04)</h2><div id="dmHd"></div>' +
+    h += '<div class="card"><h2>3. Danh mục vụ việc, yêu cầu giải trình (Mẫu số 04)</h2><div id="dmHd"></div>' + bangRutGon() +
       '<div class="nhom2">I. Vụ việc cơ quan, tổ chức, đơn vị phải giải trình</div><div id="dsI"></div>' +
       (hs.duocSua ? '<button class="btn vien nho" type="button" data-them="I">+ Thêm vụ việc của cơ quan, đơn vị</button>' : '') +
       '<div class="nhom2">II. Vụ việc của cá nhân</div><div id="dsII"></div>' +
@@ -122,11 +138,12 @@
     }).join('');
     $('#m03Td').textContent = '4. Biểu tổng hợp số liệu (Mẫu số 03)' + (x.tong ? ' và xếp loại' : '');
     var xl = !x.tong ? '<div class="alert info"><b>Các số 0 trong biểu là số vụ việc, không phải điểm.</b> Đơn vị không có vụ việc được đánh giá nên không chấm điểm, không thuộc trường hợp xếp loại; không ghi "0 điểm" hay "Không đạt yêu cầu".</div>' :
-      m.chuaCham ? '<div class="alert warn">Còn ' + m.chuaCham + ' vụ việc được đánh giá chưa chấm đủ điểm nên chưa xếp loại được. Số vụ việc "Đạt" cộng "Không đạt" phải bằng chỉ tiêu (3).</div>' :
+      m.chuaCham ? '<div class="alert warn">Còn ' + m.chuaCham + ' vụ việc được đánh giá chưa có kết quả' +
+        (m.choHuongDan ? ' (trong đó ' + m.choHuongDan + ' vụ việc bộ, ngành chưa ban hành Bộ tiêu chí, chờ hướng dẫn của Thanh tra tỉnh)' : ' (chưa chấm đủ điểm)') + ' nên chưa xếp loại được. Số vụ việc "Đạt" cộng "Không đạt" phải bằng chỉ tiêu (3).</div>' :
       '<div class="alert ok">Tỷ lệ vụ việc "Đạt": ' + x.dat + '/' + x.tong + ' = <b>' + gtSo2(x.tyLe) + '%</b>. Xếp loại cơ quan, đơn vị: <b>' + esc(x.xepLoai) + '</b> (kết quả tự đánh giá, chưa qua rà soát của Thanh tra tỉnh).</div>';
     var cn = gtXepLoaiCaNhan(ds);
     if (cn.length) xl += '<table class="dc"><tr><th>Cá nhân</th><th>Đạt / Tổng số</th><th>Tỷ lệ</th><th>Xếp loại</th></tr>' + cn.map(function (c) {
-      return '<tr><td>' + esc(c.ten) + '</td><td>' + c.dat + '/' + c.tong + '</td><td>' + gtSo2(c.tyLe) + '%</td><td>' + (c.chuaCham ? 'Chưa đủ điểm' : esc(c.xepLoai)) + '</td></tr>';
+      return '<tr><td>' + esc(c.ten) + '</td><td>' + c.dat + '/' + c.tong + '</td><td>' + gtSo2(c.tyLe) + '%</td><td>' + (c.chuaCham ? 'Chưa xếp loại' : esc(c.xepLoai)) + '</td></tr>';
     }).join('') + '</table>';
     $('#m03').innerHTML = '<table class="m03"><tr><th>TT</th><th>Nội dung</th><th>Số liệu</th></tr>' + rows + '</table>' + xl;
 
@@ -169,20 +186,30 @@
       (caNhan ? inp('noiCongTac', 'Cơ quan, đơn vị nơi cá nhân công tác', 200) : '') +
       '<div class="rong"><label>Loại vụ việc <span class="req">*</span></label><select data-vv="loai"' + d + '><option value="">-- Chọn loại vụ việc --</option>' +
       GT_LOAI.map(function (x) { return '<option value="' + x.v + '"' + (l && l.v === x.v ? ' selected' : '') + '>(' + x.v + ') ' + esc(x.t) + '</option>'; }).join('') + '</select></div>';
-    if (l && l.tinh) b += '<div><label>Bộ tiêu chí áp dụng</label><select data-vv="boTieuChi"' + d + '><option value="968">Quyết định số 968/QĐ-TTCP</option>' +
-      '<option value="KHAC"' + (v.boTieuChi === 'KHAC' ? ' selected' : '') + '>Bộ tiêu chí của bộ, ngành</option></select></div>' +
-      (v.boTieuChi === 'KHAC' ? inp('tenBoTieuChi', 'Tên, số, ngày văn bản ban hành Bộ tiêu chí', 300, true) : '');
+    if (l && l.tinh) {
+      var bo = GT_BO_TIEU_CHI.filter(function (x) { return x.k !== 'CHUA' || l.cham; }), chon = bo.filter(function (x) { return x.k === v.boTieuChi; })[0];
+      b += '<div class="rong"><label>Bộ tiêu chí áp dụng <span class="req">*</span> <span class="muted">(xác định theo lĩnh vực của quyết định, hành vi phải giải trình, không theo tên cơ quan)</span></label>' +
+        '<select data-vv="boTieuChi"' + d + '><option value="">-- Chọn Bộ tiêu chí --</option>' + bo.map(function (x) {
+          return '<option value="' + x.k + '"' + (x === chon ? ' selected' : '') + '>' + esc(x.t) + ' - ' + esc(x.moTa) + '</option>';
+        }).join('') + '</select>' + (chon ? '<div class="muted" style="margin-top:3px">' + esc(chon.moTa) + '.</div>' : '') + '</div>' +
+        (v.boTieuChi === 'KHAC' ? inp('tenBoTieuChi', 'Tên, số, ngày văn bản ban hành Bộ tiêu chí', 300, true) : '');
+    }
     if (l && l.daCo) b += inp('diem', 'Điểm theo kết quả đánh giá đã có', 6, false, false, 'Ví dụ: 71,5');
-    if (l && l.cham && v.boTieuChi !== 'KHAC') b += inp('nguoiYeuCau', 'Cơ quan, tổ chức, cá nhân yêu cầu giải trình', 300, true) +
+    if (l && l.cham && v.boTieuChi === '968') b += inp('nguoiYeuCau', 'Cơ quan, tổ chức, cá nhân yêu cầu giải trình', 300, true) +
       inp('thoiGianGT', 'Thời gian thực hiện việc giải trình (tháng, năm)', 60, true, false, 'Ví dụ: 08/2026') +
       '<div><label>Hình thức giải trình <span class="req">*</span></label><select data-vv="hinhThuc"' + d + '><option value="">-- Chọn --</option>' +
       GT_HINH_THUC.map(function (x) { return '<option' + (v.hinhThuc === x ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select></div>';
     if (l && l.daCo) b += inp('vbDanhGia', 'Số, ngày văn bản kết quả đánh giá theo yêu cầu', 300, true);
-    if (l) b += inp('ghiChu', l.lyDo ? 'Lý do (' + (l.v === 1 ? 'không đáp ứng điều kiện giải trình' : l.v === 5 ? 'không thực hiện giải trình trong năm' : 'chuyển sang năm 2027') + ')' : 'Ghi chú', 1000, !!l.lyDo, true);
+    var choHd = l && l.cham && v.boTieuChi === 'CHUA';
+    if (l) b += inp('ghiChu', l.lyDo ? 'Lý do (' + (l.v === 1 ? 'không đáp ứng điều kiện giải trình' : l.v === 5 ? 'không thực hiện giải trình trong năm' : 'chuyển sang năm 2027') + ')' :
+      choHd ? 'Ghi chú (lĩnh vực của vụ việc, bộ quản lý lĩnh vực chưa ban hành Bộ tiêu chí)' : 'Ghi chú', 1000, !!l.lyDo || choHd, true, choHd ? 'Ví dụ: Lĩnh vực …, Bộ … chưa ban hành Bộ tiêu chí; đề nghị Thanh tra tỉnh hướng dẫn' : '');
     b += '</div>';
     if (l && l.khongDat) b += '<p class="muted">Vụ việc loại (5) không chấm điểm, kết quả "Không đạt".</p>';
-    if (l && l.cham) b += chamHtml(v);
-    if (l && (l.cham || l.daCo)) b += tepVvHtml(v);
+    if (choHd) b += '<div class="alert warn" style="margin-top:8px">Bộ, ngành chưa ban hành Bộ tiêu chí: đơn vị vẫn thống kê vụ việc, không chấm điểm, không tự vận dụng Bộ tiêu chí khác; ' +
+      'Thanh tra tỉnh sẽ hướng dẫn. Vụ việc này chưa có kết quả nên đơn vị chưa xếp loại được (Mục IV.4 Hướng dẫn).</div>';
+    else if (l && l.cham && v.boTieuChi) b += chamHtml(v);
+    else if (l && l.cham) b += '<p class="muted" style="margin-top:8px">Chọn Bộ tiêu chí áp dụng để chấm điểm.</p>';
+    if (l && (l.cham || l.daCo) && !choHd) b += tepVvHtml(v);
     if (hs.duocSua) b += '<div style="margin-top:10px"><button class="btn do nho" type="button" data-xoavv="1">Bỏ vụ việc này</button></div>';
     return '<details class="vv2" data-id="' + esc(v.id) + '"' + (v.__mo ? ' open' : '') + '><summary><span class="ma">' + esc(v.maSo || 'Chưa có mã số') + '</span>' +
       '<span class="ten">' + esc(v.ten || '(chưa ghi tên vụ việc)') + '</span>' +
@@ -193,7 +220,7 @@
   function kqHtml(v) {
     var l = gtLoai(v.loai), kq = gtKetQua(v), coDiem = kq && !l.khongDat;
     return kq ? '<span class="badge ' + (kq === 'Đạt' ? 'ok' : 'err') + '">' + (coDiem ? gtSo2(gtNum(v.diem)) + ' điểm - ' : '') + kq + '</span>' :
-      l && l.tinh ? '<span class="badge warn">' + (l.cham ? 'Chưa chấm đủ điểm' : 'Chưa có điểm') + '</span>' : '';
+      l && l.tinh ? '<span class="badge warn">' + (l.cham && v.boTieuChi === 'CHUA' ? 'Chờ hướng dẫn' : l.cham ? 'Chưa chấm đủ điểm' : 'Chưa có điểm') + '</span>' : '';
   }
 
   // ---------------- Chấm điểm theo tiêu chí ----------------
@@ -211,6 +238,7 @@
   function tinhDiem(v) {
     var l = gtLoai(v.loai);
     if (!l || !l.cham) return;
+    if (v.boTieuChi !== '968' && v.boTieuChi !== 'KHAC') { v.diem = ''; return; }
     try {
       var c = v.boTieuChi === 'KHAC' ? gtCleanChamNhom(v.chamNhom) : gtCleanCham(gtKieuPhieu(v), v.cham);
       v.diem = c.thieu.length ? '' : c.diem;
@@ -393,7 +421,7 @@
     if (t.dataset.them) {
       var ph = t.dataset.them;
       st.vuViec.push({ id: 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8), phan: ph, ten: '', chuThe: ph === 'I' ? hs.donVi.ten : '',
-        noiCongTac: ph === 'II' ? hs.donVi.ten : '', loai: '', boTieuChi: '968', ghiChu: '', __mo: true });
+        noiCongTac: ph === 'II' ? hs.donVi.ten : '', loai: '', boTieuChi: '', ghiChu: '', __mo: true });
       docMo(); renderDs(); danhDau(); return;
     }
     if (t.dataset.xoavv) {

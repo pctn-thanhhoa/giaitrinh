@@ -107,3 +107,6 @@ details.cach summary{cursor:pointer;color:#1d4ed8;width:max-content}
 details.cach div{white-space:pre-line;margin-top:4px}
 table.cho select,table.cho input{width:100%}
 .ds-loai{margin:3px 0 0;padding-left:18px}.ds-loai li{margin:1px 0}
+details.rut-gon{margin:6px 0 10px}details.rut-gon summary{cursor:pointer;color:#1d4ed8;font-weight:600}
+details.rut-gon table.tc{table-layout:auto;width:100%}details.rut-gon table.tc td:nth-child(1),details.rut-gon table.tc th:nth-child(1){width:50px;white-space:nowrap}details.rut-gon table.tc td:nth-child(2),details.rut-gon table.tc th:nth-child(2){width:auto}details.rut-gon table.tc td:nth-child(3),details.rut-gon table.tc th:nth-child(3){width:90px;text-align:center}details.rut-gon tr.cha td{font-weight:700;background:#f3f4f6}
+details.rut-gon table.tc th:nth-child(2){white-space:normal;text-align:left}

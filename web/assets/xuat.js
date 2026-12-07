@@ -171,7 +171,8 @@
         than([{ t: 'Hồ sơ kèm theo: ', i: true }, { t: '(1) Mẫu số 03; (2) Mẫu số 04.', i: true }], { before: 120 });
     } else {
       var duoc = ds.filter(function (v) { return gtLoai(v.loai).tinh; });
-      var n968 = duoc.filter(function (v) { return v.boTieuChi !== 'KHAC'; }).length, khac = {}, tt = 1;
+      var n968 = duoc.filter(function (v) { return v.boTieuChi === '968'; }).length, khac = {}, tt = 1;
+      var nChua = duoc.filter(function (v) { return v.boTieuChi === 'CHUA'; }).length;
       duoc.forEach(function (v) { if (v.boTieuChi === 'KHAC') khac[v.tenBoTieuChi] = (khac[v.tenBoTieuChi] || 0) + 1; });
       var xl = gtXepLoai(ds), cn = gtXepLoaiCaNhan(ds);
       var dem = function (t) { return cn.filter(function (c) { return c.xepLoai === t; }).length; };
@@ -179,6 +180,7 @@
         H('II. CÁC BỘ TIÊU CHÍ ĐƯỢC ÁP DỤNG');
       if (n968) b += than((tt++) + '. Bộ tiêu chí ban hành kèm theo Quyết định số 968/QĐ-TTCP ngày 21/10/2026 của Tổng Thanh tra Chính phủ: ' + n968 + ' vụ việc.');
       Object.keys(khac).forEach(function (t) { b += than((tt++) + '. Bộ tiêu chí ban hành kèm theo ' + t + ': ' + khac[t] + ' vụ việc.'); });
+      if (nChua) b += than((tt++) + '. Vụ việc thuộc ngành, lĩnh vực mà bộ, cơ quan ngang bộ chưa ban hành Bộ tiêu chí: ' + nChua + ' vụ việc (chưa chấm điểm, đề nghị Thanh tra tỉnh hướng dẫn).');
       b += H('III. KẾT QUẢ ĐÁNH GIÁ') +
         than('1. Tổng số vụ việc, yêu cầu giải trình phát sinh trong năm: ' + m['1'] + ', trong đó:') +
         than('a) Số vụ việc, yêu cầu giải trình không đáp ứng điều kiện giải trình theo quy định của pháp luật: ' + m['1.1'] + ';') +
@@ -189,7 +191,7 @@
         than('- Số vụ việc không được thực hiện giải trình trong năm: ' + m['1.2.2'] + '.') +
         than('2. Số vụ việc, yêu cầu giải trình từ năm trước chưa đánh giá chuyển sang: ' + m['2'] + '.') +
         than('3. Tổng số vụ việc, yêu cầu giải trình được đánh giá (định kỳ và theo yêu cầu): ' + m['3'] + ', trong đó: số vụ việc được đánh giá "Đạt": ' + m['4'] + '; số vụ việc được đánh giá "Không đạt": ' + m['5'] +
-          (m.chuaCham ? '; chưa có điểm: ' + m.chuaCham : '') + '.') +
+          (m.chuaCham ? '; chưa có kết quả: ' + m.chuaCham + (m.choHuongDan ? ' (trong đó ' + m.choHuongDan + ' vụ việc bộ, ngành chưa ban hành Bộ tiêu chí, chờ hướng dẫn)' : '') : '') + '.') +
         H('IV. KẾT QUẢ XẾP LOẠI') +
         than('1. Đối với cơ quan, đơn vị: tỷ lệ số vụ việc "Đạt" trên tổng số vụ việc phải giải trình trong năm: ' + xl.dat + '/' + xl.tong + ' = ' + gtSo2(xl.tyLe) + '%; xếp loại: "' + (m.chuaCham ? CHAM : xl.xepLoai) + '".') +
         than(cn.length ? '2. Đối với cá nhân: tổng số ' + cn.length + ' cá nhân có vụ việc được đánh giá; trong đó xếp loại "Thực hiện tốt": ' + dem('Thực hiện tốt') + ' người; "Đạt yêu cầu": ' + dem('Đạt yêu cầu') +
@@ -223,7 +225,7 @@
     GT_MAU03_DONG.forEach(function (d) {
       var c1 = d[0].length <= 1;
       rows.push(D.tr([D.tc(d[0], 0, { jc: 'center', sz: sz, b: c1 }), D.tc(d[1], 0, { jc: 'both', sz: sz, b: c1 }), D.tc(String(m[d[0]]), 0, { jc: 'center', sz: sz, b: c1 }),
-        D.tc(d[0] === '3' && m.chuaCham ? 'Trong đó ' + m.chuaCham + ' vụ việc chưa có điểm' : '', 0, { sz: 24 })]));
+        D.tc(d[0] === '3' && m.chuaCham ? 'Trong đó ' + m.chuaCham + ' vụ việc chưa có kết quả' + (m.choHuongDan ? ' (' + m.choHuongDan + ' vụ việc bộ, ngành chưa ban hành Bộ tiêu chí)' : '') : '', 0, { sz: 24 })]));
     });
     return D.pack(dauBieu(D, 'Mẫu số 03', KEM3910, ['BIỂU TỔNG HỢP SỐ LIỆU VỤ VIỆC, YÊU CẦU GIẢI TRÌNH', 'CỦA CƠ QUAN, TỔ CHỨC, ĐƠN VỊ'], hs) + D.tbl(W, rows, true) + kyBieu(D));
   }
@@ -234,7 +236,7 @@
     var kq = gtKetQua(v);
     return 'X' + (v.diem !== undefined && v.diem !== '' && !l.khongDat ? '; ' + gtSo2(gtNum(v.diem)) + ' điểm' : '') + (kq ? '; ' + kq : '');
   }
-  function ghiChuVv(v) { return [v.ghiChu, v.vbDanhGia ? 'Kết quả đánh giá theo yêu cầu: ' + v.vbDanhGia : '', v.boTieuChi === 'KHAC' ? 'Bộ tiêu chí: ' + v.tenBoTieuChi : ''].filter(String).join('; '); }
+  function ghiChuVv(v) { return [v.ghiChu, v.vbDanhGia ? 'Kết quả đánh giá theo yêu cầu: ' + v.vbDanhGia : '', v.boTieuChi === 'KHAC' ? 'Bộ tiêu chí: ' + v.tenBoTieuChi : '', v.boTieuChi === 'CHUA' ? 'Bộ, ngành chưa ban hành Bộ tiêu chí' : ''].filter(String).join('; '); }
 
   function mau04(hs) {
     var D = tao(true), ds = hs.vuViec || [], sz = 24;
@@ -370,7 +372,8 @@
     var cn = tachTen(ds[0].chuThe), x = gtXepLoai(ds), daCo = ds.filter(function (v) { return gtLoai(v.loai).daCo; }).length;
     var bo = [];
     ds.forEach(function (v) {
-      var t = 'Bộ tiêu chí ban hành kèm theo ' + (v.boTieuChi === 'KHAC' ? v.tenBoTieuChi : 'Quyết định số 968/QĐ-TTCP ngày 21/10/2026 của Tổng Thanh tra Chính phủ');
+      var t = v.boTieuChi === 'CHUA' ? 'Vụ việc thuộc ngành, lĩnh vực chưa có Bộ tiêu chí (chờ hướng dẫn)' :
+        'Bộ tiêu chí ban hành kèm theo ' + (v.boTieuChi === 'KHAC' ? v.tenBoTieuChi : 'Quyết định số 968/QĐ-TTCP ngày 21/10/2026 của Tổng Thanh tra Chính phủ');
       if (bo.indexOf(t) < 0) bo.push(t);
     });
     var o = function (t, them) { return D.tc(t, 0, Object.assign({ sz: sz }, them || {})); }, g = { jc: 'center' };
