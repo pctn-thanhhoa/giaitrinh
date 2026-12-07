@@ -1,5 +1,5 @@
 /* Trang rà soát của Thanh tra tỉnh: theo dõi tiến độ 186 đơn vị, xem hồ sơ (chỉ xem), ghi kết quả rà soát,
- * xuất các biểu tổng hợp toàn tỉnh gửi Thanh tra Chính phủ. Đăng nhập bằng mã quản trị (menu 5 trên Google Sheet). */
+ * xuất các biểu tổng hợp toàn tỉnh gửi Thanh tra Chính phủ. Đăng nhập bằng mã quản trị (sheet CAU_HINH, ô B6). */
 (function () {
   'use strict';
   var DEMO = /[?&]demo=1/.test(location.search);
