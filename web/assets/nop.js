@@ -43,22 +43,6 @@
   /** Hồ sơ theo bản đang sửa (dùng để xuất Word và tính Mẫu số 03). */
   function banNhap() { return { donVi: hs.donVi, keKhai: st.keKhai, vuViec: st.vuViec, files: hs.files || {} }; }
   function dis() { return hs.duocSua ? '' : ' disabled'; }
-  /** Bảng tiêu chí và điểm tối đa rút gọn (khoản 1 Mục V Hướng dẫn), mặc định đóng. */
-  function bangRutGon() {
-    var TC = GT_TIEU_CHI.TC, CN = GT_TIEU_CHI.CN, dong = [];
-    TC.forEach(function (t) {
-      if (/^A\.1\.\d|^B\.2\.\d/.test(t.ma)) return;            // bỏ tiểu mục, giữ tiêu chí thành phần
-      dong.push([t.ma === 'B.2-TC' ? 'B.2' : t.ma, t.ma === 'B.2-TC' ? 'Đối với cơ quan, tổ chức, đơn vị: ' + t.ten.replace(/^./, function (c) { return c.toLowerCase(); }) +
-        '. Đối với cá nhân: ' + CN.filter(function (x) { return x.ma === 'B.2-CN'; })[0].ten.replace(/^./, function (c) { return c.toLowerCase(); }) : (t.ma === 'Đ' ? t.ten + ' (đối với cơ quan, tổ chức, đơn vị)' : t.ten), t.toiDa, !t.cachTinh || t.ma.length === 1]);
-    });
-    CN.forEach(function (t) { if (/^E/.test(t.ma)) dong.push([t.ma, t.ma === 'E' ? t.ten + ' (đối với cá nhân)' : t.ten, t.toiDa, t.ma === 'E']); });
-    return '<details class="rut-gon"><summary>Xem tiêu chí và điểm tối đa (Bộ tiêu chí tại Quyết định số 968/QĐ-TTCP)</summary>' +
-      '<table class="tc"><tr><th>Mã</th><th>Tiêu chí</th><th>Điểm tối đa</th></tr>' + dong.map(function (r) {
-        return '<tr' + (/^[A-EĐ]$/.test(r[0]) ? ' class="cha"' : '') + '><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td><td class="so">' + String(r[2]).replace('.', ',') + '</td></tr>';
-      }).join('') + '<tr class="cha"><td></td><td>Tổng điểm tối đa (A + B + C + D + Đ hoặc E)</td><td class="so">100</td></tr></table>' +
-      '<p class="muted">Đ áp dụng cho phiếu của cơ quan, tổ chức, đơn vị (Mẫu TT-03); E áp dụng cho phiếu của cá nhân (Mẫu TT-01). Tiểu mục chi tiết và cách tính điểm hiển thị khi chấm điểm từng vụ việc. ' +
-      'Bộ tiêu chí của bộ, ngành: tiêu chí thành phần theo Bộ tiêu chí đó; điểm tối đa các nhóm A: 30, B: 20, C: 15, D: 25, E: 10.</p></details>';
-  }
   /** Danh sách loại vụ việc kèm tên đầy đủ, để đơn vị không phải tra lại Hướng dẫn. */
   function dsLoai(ds) {
     return '<ul class="ds-loai">' + ds.map(function (v) { return '<li>Loại (' + v + ') - ' + esc(gtLoai(v).t) + '</li>'; }).join('') + '</ul>';
@@ -90,7 +74,7 @@
       '<span class="muted">Có ít nhất một vụ việc thuộc các loại sau:' + dsLoai([2, 3, 4, 5, 7]) + '</span></span></label></div>' +
       '<div id="huongDanKq"></div></div>';
 
-    h += '<div class="card"><h2>3. Danh mục vụ việc, yêu cầu giải trình (Mẫu số 04)</h2><div id="dmHd"></div>' + bangRutGon() +
+    h += '<div class="card"><h2>3. Danh mục vụ việc, yêu cầu giải trình (Mẫu số 04)</h2><div id="dmHd"></div>' +
       '<div class="nhom2">I. Vụ việc cơ quan, tổ chức, đơn vị phải giải trình</div><div id="dsI"></div>' +
       (hs.duocSua ? '<button class="btn vien nho" type="button" data-them="I">+ Thêm vụ việc của cơ quan, đơn vị</button>' : '') +
       '<div class="nhom2">II. Vụ việc của cá nhân</div><div id="dsII"></div>' +
