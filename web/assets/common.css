@@ -94,3 +94,15 @@ details.vv2>summary .ten{flex:1;min-width:200px}
 .mau-links{margin-top:14px;padding:10px 12px;border:1px solid #fca5a5;background:#fef2f2;border-radius:8px}
 .mau-links b{color:#b91c1c}
 .mau-links a{color:#b91c1c;font-weight:700;display:inline-block;margin:4px 18px 0 0}
+.cham{margin-top:12px;border-top:1px solid #e2e8f0;padding-top:8px}
+table.tc,table.cho{border-collapse:collapse;width:100%;font-size:13.5px;margin-top:6px}
+table.tc th,table.tc td,table.cho th,table.cho td{border:1px solid #cbd5e1;padding:5px 7px;vertical-align:top;text-align:left}
+table.tc th,table.cho th{background:#f1f5f9;font-size:12.5px}
+table.tc td.so,table.tc th:nth-child(n+2){text-align:center;width:92px;white-space:nowrap}
+table.tc tr.cha td{background:#f8fafc;font-weight:700}
+table.tc input.diem{width:74px;text-align:center;padding:4px 6px}
+table.tc input.diem.sai{border-color:#dc2626;background:#fef2f2}
+details.cach{margin-top:3px;font-size:12.5px;color:#475569}
+details.cach summary{cursor:pointer;color:#1d4ed8;width:max-content}
+details.cach div{white-space:pre-line;margin-top:4px}
+table.cho select,table.cho input{width:100%}

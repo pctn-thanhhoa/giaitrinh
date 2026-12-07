@@ -43,6 +43,32 @@ window.GT_MAU = {
     "loai": 2,
     "ghiChu": "",
     "boTieuChi": "968",
+    "nguoiYeuCau": "Trung tâm X",
+    "thoiGianGT": "08/2026",
+    "hinhThuc": "Văn bản điện tử",
+    "cham": {
+     "A.1.1": 2,
+     "A.1.2": 2,
+     "A.1.3": 1.5,
+     "A.1.4": 2,
+     "A.1.5": 2,
+     "A.1.6": 5,
+     "A.2": 7,
+     "A.3": 8,
+     "B.1": 4,
+     "B.2.1-TC": 1.5,
+     "B.2.2-TC": 1,
+     "B.3": 5,
+     "B.4": 3,
+     "B.5": 2,
+     "C.1": 5.5,
+     "C.2": 3,
+     "D.1": 8,
+     "D.2": 4,
+     "D.3": 9,
+     "Đ.1": 7,
+     "Đ.2": 3
+    },
     "diem": 85.5,
     "stt": 1,
     "maSo": "GT26.SOA.001"
@@ -55,6 +81,32 @@ window.GT_MAU = {
     "loai": 2,
     "ghiChu": "",
     "boTieuChi": "968",
+    "nguoiYeuCau": "Công ty TNHH Z",
+    "thoiGianGT": "10/2026",
+    "hinhThuc": "Văn bản giấy",
+    "cham": {
+     "A.1.1": 2,
+     "A.1.2": 1,
+     "A.1.3": 1,
+     "A.1.4": 0,
+     "A.1.5": 1,
+     "A.1.6": 2.5,
+     "A.2": 4,
+     "A.3": 0,
+     "B.1": 2,
+     "B.2.1-TC": 1.5,
+     "B.2.2-TC": 0,
+     "B.3": 2.5,
+     "B.4": 1,
+     "B.5": 2,
+     "C.1": 5,
+     "C.2": 1,
+     "D.1": 4,
+     "D.2": 4,
+     "D.3": 9,
+     "Đ.1": 0,
+     "Đ.2": 1.5
+    },
     "diem": 45,
     "stt": 2,
     "maSo": "GT26.SOA.002"
@@ -80,6 +132,32 @@ window.GT_MAU = {
     "loai": 4,
     "ghiChu": "Tiếp nhận ngày 02/10/2026; đến hết ngày 14/12/2026 chưa ban hành văn bản giải trình, đã quá thời hạn",
     "boTieuChi": "968",
+    "nguoiYeuCau": "Ban Quản lý dự án V",
+    "thoiGianGT": "10/2026 - nay (chưa hoàn thành)",
+    "hinhThuc": "Văn bản giấy",
+    "cham": {
+     "A.1.1": 2,
+     "A.1.2": 2,
+     "A.1.3": 1,
+     "A.1.4": 2,
+     "A.1.5": 2,
+     "A.1.6": 3,
+     "A.2": 4,
+     "A.3": 0,
+     "B.1": 4,
+     "B.2.1-TC": 1.5,
+     "B.2.2-TC": 1,
+     "B.3": 2.5,
+     "B.4": 1,
+     "B.5": 0,
+     "C.1": 5,
+     "C.2": 1,
+     "D.1": 4,
+     "D.2": 4,
+     "D.3": 9,
+     "Đ.1": 0,
+     "Đ.2": 3
+    },
     "diem": 52,
     "stt": 4,
     "maSo": "GT26.SOA.004"
@@ -123,6 +201,32 @@ window.GT_MAU = {
     "loai": 7,
     "ghiChu": "",
     "boTieuChi": "968",
+    "nguoiYeuCau": "UBND xã P",
+    "thoiGianGT": "01/2026",
+    "hinhThuc": "Văn bản điện tử",
+    "cham": {
+     "A.1.1": 2,
+     "A.1.2": 2,
+     "A.1.3": 2,
+     "A.1.4": 2,
+     "A.1.5": 2,
+     "A.1.6": 4,
+     "A.2": 7,
+     "A.3": 0,
+     "B.1": 4,
+     "B.2.1-TC": 1.5,
+     "B.2.2-TC": 1.5,
+     "B.3": 5,
+     "B.4": 3,
+     "B.5": 2,
+     "C.1": 10,
+     "C.2": 3,
+     "D.1": 8,
+     "D.2": 4,
+     "D.3": 9,
+     "Đ.1": 0,
+     "Đ.2": 0
+    },
     "diem": 72,
     "stt": 8,
     "maSo": "GT26.SOA.008"
@@ -136,6 +240,31 @@ window.GT_MAU = {
     "loai": 2,
     "ghiChu": "",
     "boTieuChi": "968",
+    "nguoiYeuCau": "Đơn vị M",
+    "thoiGianGT": "06/2026",
+    "hinhThuc": "Trực tiếp",
+    "cham": {
+     "A.1.1": 2,
+     "A.1.2": 2,
+     "A.1.3": 2,
+     "A.1.4": 2,
+     "A.1.5": 2,
+     "A.1.6": 5,
+     "A.2": 7,
+     "A.3": 8,
+     "B.1": 4,
+     "B.2-CN": 3,
+     "B.3": 5,
+     "B.4": 3,
+     "B.5": 5,
+     "C.1": 10,
+     "C.2": 5,
+     "D.1": 8,
+     "D.2": 4,
+     "D.3": 9,
+     "E.1": 2,
+     "E.2": 2
+    },
     "diem": 90,
     "stt": 9,
     "maSo": "GT26.SOA.009"
@@ -149,6 +278,31 @@ window.GT_MAU = {
     "loai": 4,
     "ghiChu": "Tiếp nhận ngày 15/10/2026; đến hết ngày 14/12/2026 chưa hoàn thành, đã quá thời hạn",
     "boTieuChi": "968",
+    "nguoiYeuCau": "Hợp tác xã L",
+    "thoiGianGT": "10/2026 - nay (chưa hoàn thành)",
+    "hinhThuc": "Văn bản giấy",
+    "cham": {
+     "A.1.1": 1,
+     "A.1.2": 2,
+     "A.1.3": 1,
+     "A.1.4": 0,
+     "A.1.5": 1,
+     "A.1.6": 2,
+     "A.2": 4,
+     "A.3": 0,
+     "B.1": 2,
+     "B.2-CN": 3,
+     "B.3": 2.5,
+     "B.4": 1,
+     "B.5": 0,
+     "C.1": 5,
+     "C.2": 1,
+     "D.1": 4,
+     "D.2": 0,
+     "D.3": 9,
+     "E.1": 0,
+     "E.2": 1.5
+    },
     "diem": 40,
     "stt": 10,
     "maSo": "GT26.SOA.010"
@@ -163,6 +317,13 @@ window.GT_MAU = {
     "ghiChu": "",
     "boTieuChi": "KHAC",
     "tenBoTieuChi": "Quyết định số …/QĐ-B… ngày …/…/2026 của Bộ trưởng Bộ … (ghi đúng số, ngày văn bản ban hành Bộ tiêu chí của bộ, ngành)",
+    "chamNhom": {
+     "A": 20,
+     "B": 12,
+     "C": 10,
+     "D": 12,
+     "E": 6
+    },
     "diem": 60,
     "stt": 11,
     "maSo": "GT26.SOA.011"
@@ -177,7 +338,7 @@ window.GT_MAU = {
      "moTa": "Phiếu chấm điểm Mẫu TT-03 (đã ký)",
      "thoiGian": "18/12/2026 09:05",
      "url": "mau/GT26.SOA.001-PHIEU.pdf",
-     "kb": 324
+     "kb": 365
     },
     {
      "fileId": "mau-GT26.SOA.001-CHUNG.pdf",
@@ -251,7 +412,7 @@ window.GT_MAU = {
      "moTa": "Phiếu chấm điểm Mẫu TT-03 (đã ký)",
      "thoiGian": "18/12/2026 09:05",
      "url": "mau/GT26.SOA.002-PHIEU.pdf",
-     "kb": 324
+     "kb": 366
     },
     {
      "fileId": "mau-GT26.SOA.002-CHUNG.pdf",
@@ -282,7 +443,7 @@ window.GT_MAU = {
      "moTa": "Phiếu chấm điểm Mẫu TT-03 (đã ký)",
      "thoiGian": "18/12/2026 09:31",
      "url": "mau/GT26.SOA.004-PHIEU.pdf",
-     "kb": 323
+     "kb": 364
     },
     {
      "fileId": "mau-GT26.SOA.004-CHUNG.pdf",
@@ -302,7 +463,7 @@ window.GT_MAU = {
      "moTa": "Phiếu chấm điểm Mẫu TT-03 (đã ký)",
      "thoiGian": "18/12/2026 09:52",
      "url": "mau/GT26.SOA.008-PHIEU.pdf",
-     "kb": 323
+     "kb": 364
     },
     {
      "fileId": "mau-GT26.SOA.008-CHUNG.pdf",
@@ -322,7 +483,7 @@ window.GT_MAU = {
      "moTa": "Phiếu chấm điểm Mẫu TT-01 (đã ký)",
      "thoiGian": "18/12/2026 10:15",
      "url": "mau/GT26.SOA.009-PHIEU.pdf",
-     "kb": 320
+     "kb": 362
     },
     {
      "fileId": "mau-GT26.SOA.009-CHUNG.pdf",
@@ -342,7 +503,7 @@ window.GT_MAU = {
      "moTa": "Phiếu chấm điểm Mẫu TT-01 (đã ký)",
      "thoiGian": "18/12/2026 09:12",
      "url": "mau/GT26.SOA.010-PHIEU.pdf",
-     "kb": 322
+     "kb": 364
     },
     {
      "fileId": "mau-GT26.SOA.010-CHUNG.pdf",
@@ -362,7 +523,7 @@ window.GT_MAU = {
      "moTa": "Phiếu chấm điểm Mẫu số 06 (đã ký)",
      "thoiGian": "18/12/2026 09:31",
      "url": "mau/GT26.SOA.011-PHIEU.pdf",
-     "kb": 307
+     "kb": 320
     },
     {
      "fileId": "mau-GT26.SOA.011-CHUNG.pdf",
@@ -409,7 +570,7 @@ window.GT_MAU = {
      "moTa": "Báo cáo tổng hợp của cá nhân Mẫu TT-02: Nguyễn Văn A, Trưởng phòng Kế hoạch - Tài chính",
      "thoiGian": "18/12/2026 09:05",
      "url": "mau/GT26.SOA-CANHAN.pdf",
-     "kb": 308
+     "kb": 318
     },
     {
      "fileId": "mau-GT26.SOA-CANHAN_2.pdf",
@@ -418,7 +579,7 @@ window.GT_MAU = {
      "moTa": "Báo cáo tổng hợp của cá nhân Mẫu TT-02: Trần Thị B, Phó Trưởng phòng Quản lý giá",
      "thoiGian": "18/12/2026 09:12",
      "url": "mau/GT26.SOA-CANHAN_2.pdf",
-     "kb": 304
+     "kb": 314
     },
     {
      "fileId": "mau-GT26.SOA-DMKC.pdf",

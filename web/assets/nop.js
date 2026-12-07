@@ -10,6 +10,9 @@
   var st = null;      // bản đang sửa: { thongTin, keKhai, vuViec }
   var dirty = false, busy = false;
   var $ = function (s) { return document.querySelector(s); };
+  /** Biểu mẫu trống trong bộ Hướng dẫn của Thanh tra tỉnh (thư mục web/bieu-mau). */
+  var BIEU_MAU = [['Mau_TT-01.docx', 'Mẫu TT-01'], ['Mau_TT-02.docx', 'Mẫu TT-02'], ['Mau_TT-03.docx', 'Mẫu TT-03'], ['Mau_so_05.docx', 'Mẫu số 05'],
+    ['Mau_so_06.docx', 'Mẫu số 06'], ['Mau_so_07.docx', 'Mẫu số 07']];
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function msg(t, kind) {
     $('#msg').innerHTML = t ? '<span class="badge ' + ({ ok: 'ok', err: 'err', warn: 'warn' }[kind] || 'blue') + '" style="white-space:normal">' + esc(t) + '</span>' : '';
@@ -81,7 +84,10 @@
       '<p class="muted">Tệp Word lập theo dữ liệu đang hiển thị trên trang. Đơn vị kiểm tra, ghi số, ngày, ký số, rồi tải bản đã ký (PDF) lên tại mục 7.</p><div class="tools">' +
       '<button class="btn" type="button" data-xuat="baoCao">Báo cáo</button><button class="btn" type="button" data-xuat="mau03">Mẫu số 03</button>' +
       '<button class="btn" type="button" data-xuat="mau04">Mẫu số 04</button>' +
-      '<button class="btn vien" type="button" data-xuat="dmkc" id="btnDmkc">Danh mục tài liệu kiểm chứng (Mẫu DMKC)</button></div></div>';
+      '<button class="btn vien" type="button" data-xuat="dmkc" id="btnDmkc">Danh mục tài liệu kiểm chứng (Mẫu DMKC)</button></div>' +
+      '<div id="xuatCn"></div>' +
+      '<p class="muted" style="margin-top:10px">Phiếu chấm điểm của từng vụ việc: tải tại vụ việc ở mục 3. Biểu mẫu trống (Word) theo bộ Hướng dẫn: ' +
+      BIEU_MAU.map(function (x) { return '<a href="bieu-mau/' + x[0] + '" download>' + esc(x[1]) + '</a>'; }).join(', ') + '.</p></div>';
 
     h += '<div class="card"><h2>7. Tải lên báo cáo, biểu mẫu đã ký</h2><p class="muted">Chỉ nhận tệp PDF, mỗi tệp không quá ' + GT_FILE_MB + ' MB. Hệ thống tự đặt lại tên tệp.</p><div id="tepDv"></div></div>';
 
@@ -100,8 +106,11 @@
       '<li>Bấm "Gửi dữ liệu".</li>' +
       '<li>Tại mục 6 tải Báo cáo, Mẫu số 03, Mẫu số 04 do hệ thống lập sẵn; trình Thủ trưởng ký số; tải bản đã ký lên mục 7 và gửi qua hệ thống quản lý văn bản về Thanh tra tỉnh trước ngày 25/12/2026.</li></ol>' +
       'Không phải chấm điểm, không xếp loại, không lập phiếu chấm điểm, không gửi tài liệu kiểm chứng.</div>' :
-      k.ketQua === 'CO' ? '<div class="alert info">Thống kê toàn bộ vụ việc tại mục 3 (kể cả loại 1 và 6), ghi điểm tự chấm theo phiếu chấm điểm đã ký; bấm "Gửi dữ liệu" để được cấp mã số vụ việc; ' +
-        'sau đó tải phiếu chấm điểm và tài liệu kiểm chứng theo từng vụ việc.</div>' : '';
+      k.ketQua === 'CO' ? '<div class="alert info">Đơn vị có vụ việc phải đánh giá thực hiện:<ol>' +
+        '<li>Thống kê toàn bộ vụ việc tại mục 3 (kể cả loại 1 và 6); với vụ việc loại (2), (4), (7) chấm điểm từng tiêu chí ngay tại vụ việc, hệ thống tự cộng điểm.</li>' +
+        '<li>Bấm "Gửi dữ liệu" để được cấp mã số vụ việc.</li>' +
+        '<li>Tại từng vụ việc: tải tài liệu kiểm chứng lên; bấm "Tải phiếu chấm điểm (Word)" để lấy phiếu đã điền sẵn, ký, rồi tải bản đã ký (PDF) lên.</li>' +
+        '<li>Tại mục 6 tải Báo cáo, Mẫu số 03, Mẫu số 04, báo cáo của cá nhân (Mẫu TT-02), Danh mục tài liệu kiểm chứng do hệ thống lập; ký số và tải lên mục 7.</li></ol></div>' : '';
     $('#dmHd').innerHTML = (khong && !khongDg ? '<div class="alert err">Danh mục có vụ việc loại (2), (3), (4), (5) hoặc (7) nên đơn vị thuộc trường hợp "Có vụ việc phải đánh giá". Chọn lại tại mục 2.</div>' : '') +
       '<p class="muted">Thống kê mọi vụ việc, yêu cầu giải trình đã rà soát, kể cả loại (1) và (6). Mã số vụ việc do hệ thống cấp khi gửi dữ liệu và không thay đổi.</p>';
     var rows = GT_MAU03_DONG.map(function (d) {
@@ -109,7 +118,7 @@
     }).join('');
     $('#m03Td').textContent = '4. Biểu tổng hợp số liệu (Mẫu số 03)' + (x.tong ? ' và xếp loại' : '');
     var xl = !x.tong ? '<div class="alert info"><b>Các số 0 trong biểu là số vụ việc, không phải điểm.</b> Đơn vị không có vụ việc được đánh giá nên không chấm điểm, không thuộc trường hợp xếp loại; không ghi "0 điểm" hay "Không đạt yêu cầu".</div>' :
-      m.chuaCham ? '<div class="alert warn">Còn ' + m.chuaCham + ' vụ việc được đánh giá chưa ghi điểm nên chưa xếp loại được. Số vụ việc "Đạt" cộng "Không đạt" phải bằng chỉ tiêu (3).</div>' :
+      m.chuaCham ? '<div class="alert warn">Còn ' + m.chuaCham + ' vụ việc được đánh giá chưa chấm đủ điểm nên chưa xếp loại được. Số vụ việc "Đạt" cộng "Không đạt" phải bằng chỉ tiêu (3).</div>' :
       '<div class="alert ok">Tỷ lệ vụ việc "Đạt": ' + x.dat + '/' + x.tong + ' = <b>' + gtSo2(x.tyLe) + '%</b>. Xếp loại cơ quan, đơn vị: <b>' + esc(x.xepLoai) + '</b> (kết quả tự đánh giá, chưa qua rà soát của Thanh tra tỉnh).</div>';
     var cn = gtXepLoaiCaNhan(ds);
     if (cn.length) xl += '<table class="dc"><tr><th>Cá nhân</th><th>Đạt / Tổng số</th><th>Tỷ lệ</th><th>Xếp loại</th></tr>' + cn.map(function (c) {
@@ -132,6 +141,9 @@
         ta('xuLy', 'V.4. Biện pháp xử lý vi phạm (nếu có)') + ta('khacPhuc', 'V.5. Biện pháp khắc phục hạn chế, thiếu sót') + ta('kienNghi', 'VI. Kiến nghị, đề xuất (nếu có)');
     }
     $('#btnDmkc').classList.toggle('hidden', khongDg);
+    $('#xuatCn').innerHTML = cn.length ? '<div class="tools" style="margin-top:8px"><span class="muted">Báo cáo tổng hợp của cá nhân (Mẫu TT-02):</span>' + cn.map(function (c) {
+      return '<button class="btn vien nho" type="button" data-xuattt02="' + esc(c.ten) + '">' + esc(String(c.ten).split(',')[0]) + '</button>';
+    }).join('') + '</div>' : '';
     $('#btnGui').innerHTML = (dirty ? '<span class="dirty-dot"></span>' : '') + 'Gửi dữ liệu';
   }
 
@@ -156,11 +168,16 @@
     if (l && l.tinh) b += '<div><label>Bộ tiêu chí áp dụng</label><select data-vv="boTieuChi"' + d + '><option value="968">Quyết định số 968/QĐ-TTCP</option>' +
       '<option value="KHAC"' + (v.boTieuChi === 'KHAC' ? ' selected' : '') + '>Bộ tiêu chí của bộ, ngành</option></select></div>' +
       (v.boTieuChi === 'KHAC' ? inp('tenBoTieuChi', 'Tên, số, ngày văn bản ban hành Bộ tiêu chí', 300, true) : '');
-    if (l && (l.cham || l.daCo)) b += inp('diem', l.daCo ? 'Điểm theo kết quả đánh giá đã có' : 'Điểm tự chấm (0 - 100)', 6, false, false, 'Ví dụ: 71,5');
+    if (l && l.daCo) b += inp('diem', 'Điểm theo kết quả đánh giá đã có', 6, false, false, 'Ví dụ: 71,5');
+    if (l && l.cham && v.boTieuChi !== 'KHAC') b += inp('nguoiYeuCau', 'Cơ quan, tổ chức, cá nhân yêu cầu giải trình', 300, true) +
+      inp('thoiGianGT', 'Thời gian thực hiện việc giải trình (tháng, năm)', 60, true, false, 'Ví dụ: 08/2026') +
+      '<div><label>Hình thức giải trình <span class="req">*</span></label><select data-vv="hinhThuc"' + d + '><option value="">-- Chọn --</option>' +
+      GT_HINH_THUC.map(function (x) { return '<option' + (v.hinhThuc === x ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select></div>';
     if (l && l.daCo) b += inp('vbDanhGia', 'Số, ngày văn bản kết quả đánh giá theo yêu cầu', 300, true);
     if (l) b += inp('ghiChu', l.lyDo ? 'Lý do (' + (l.v === 1 ? 'không đáp ứng điều kiện giải trình' : l.v === 5 ? 'không thực hiện giải trình trong năm' : 'chuyển sang năm 2027') + ')' : 'Ghi chú', 1000, !!l.lyDo, true);
     b += '</div>';
     if (l && l.khongDat) b += '<p class="muted">Vụ việc loại (5) không chấm điểm, kết quả "Không đạt".</p>';
+    if (l && l.cham) b += chamHtml(v);
     if (l && (l.cham || l.daCo)) b += tepVvHtml(v);
     if (hs.duocSua) b += '<div style="margin-top:10px"><button class="btn do nho" type="button" data-xoavv="1">Bỏ vụ việc này</button></div>';
     return '<details class="vv2" data-id="' + esc(v.id) + '"' + (v.__mo ? ' open' : '') + '><summary><span class="ma">' + esc(v.maSo || 'Chưa có mã số') + '</span>' +
@@ -170,8 +187,66 @@
   }
 
   function kqHtml(v) {
-    var l = gtLoai(v.loai), kq = gtKetQua(v);
-    return kq ? '<span class="badge ' + (kq === 'Đạt' ? 'ok' : 'err') + '">' + kq + '</span>' : l && l.tinh ? '<span class="badge warn">Chưa có điểm</span>' : '';
+    var l = gtLoai(v.loai), kq = gtKetQua(v), coDiem = kq && !l.khongDat;
+    return kq ? '<span class="badge ' + (kq === 'Đạt' ? 'ok' : 'err') + '">' + (coDiem ? gtSo2(gtNum(v.diem)) + ' điểm - ' : '') + kq + '</span>' :
+      l && l.tinh ? '<span class="badge warn">' + (l.cham ? 'Chưa chấm đủ điểm' : 'Chưa có điểm') + '</span>' : '';
+  }
+
+  // ---------------- Chấm điểm theo tiêu chí ----------------
+  /** Điểm đã nhập hợp lệ, dạng số: { mã tiêu chí: điểm }. */
+  function chamSo(v) {
+    var khac = v.boTieuChi === 'KHAC', c = (khac ? v.chamNhom : v.cham) || {}, out = {};
+    (khac ? GT_NHOM_KHAC : gtTieuChiLa(gtKieuPhieu(v))).forEach(function (t) {
+      if (gtBlank(c[t.ma])) return;
+      var n = gtNum(c[t.ma]);
+      if (!isNaN(n) && n >= 0 && n <= t.toiDa) out[t.ma] = gtTron2(n);
+    });
+    return out;
+  }
+  /** Tổng điểm của vụ việc phải chấm điểm do hệ thống cộng; chưa chấm đủ thì để trống. */
+  function tinhDiem(v) {
+    var l = gtLoai(v.loai);
+    if (!l || !l.cham) return;
+    try {
+      var c = v.boTieuChi === 'KHAC' ? gtCleanChamNhom(v.chamNhom) : gtCleanCham(gtKieuPhieu(v), v.cham);
+      v.diem = c.thieu.length ? '' : c.diem;
+    } catch (e) { v.diem = ''; }
+  }
+  function tongHtml(v, ma) {
+    if (ma === 'TONG') return gtBlank(v.diem) ? '' : gtSo2(gtNum(v.diem));
+    var kieu = gtKieuPhieu(v), t = GT_TIEU_CHI[kieu].filter(function (x) { return x.ma === ma; })[0];
+    var d = t ? gtDiemDong(kieu, t, chamSo(v)) : null;
+    return d === null ? '' : gtSo2(d);
+  }
+  function tenMauPhieu(v) {
+    var cn = gtKieuPhieu(v) === 'CN';
+    return v.boTieuChi === 'KHAC' ? (cn ? 'Mẫu số 06' : 'Mẫu số 07') : (cn ? 'Mẫu TT-01' : 'Mẫu TT-03');
+  }
+  function chamHtml(v) {
+    var khac = v.boTieuChi === 'KHAC', kieu = gtKieuPhieu(v), d = dis(), c = (khac ? v.chamNhom : v.cham) || {};
+    var daCham = Object.keys(c).some(function (k) { return !gtBlank(c[k]); });
+    var o = function (t) {
+      return '<input class="diem" inputmode="decimal" data-cham="' + esc(t.ma) + '" data-max="' + t.toiDa + '" maxlength="6" value="' +
+        esc(gtBlank(c[t.ma]) ? '' : String(c[t.ma]).replace('.', ',')) + '"' + d + '>';
+    };
+    var td = function (n) { return String(n).replace('.', ','); };
+    var h = '<div class="cham"><b>Chấm điểm theo ' + tenMauPhieu(v) + '</b>';
+    if (!daCham && !gtBlank(v.diem)) h += '<div class="alert warn">Vụ việc này trước đây đã ghi tổng điểm ' + esc(gtSo2(gtNum(v.diem))) +
+      '. Nay phải chấm điểm theo từng ' + (khac ? 'nhóm tiêu chí' : 'tiêu chí') + ' dưới đây; hệ thống tự cộng tổng điểm.</div>';
+    h += '<p class="muted">' + (khac ? 'Ghi tổng điểm tự chấm của từng nhóm tiêu chí theo phiếu chấm điểm lập theo Bộ tiêu chí của bộ, ngành. Hệ thống tự cộng tổng điểm.' :
+      'Ghi điểm tự chấm của từng tiêu chí (bấm "Cách tính điểm" để xem cách tính và tài liệu kiểm chứng). Hệ thống tự cộng điểm, không nhập tổng điểm.') + '</p>' +
+      '<table class="tc"><tr><th>Tiêu chí</th><th>Điểm tối đa</th><th>Điểm tự chấm</th></tr>';
+    if (khac) h += GT_NHOM_KHAC.map(function (t) { return '<tr><td>' + t.ma + '. ' + esc(t.ten) + '</td><td class="so">' + t.toiDa + '</td><td class="so">' + o(t) + '</td></tr>'; }).join('');
+    else h += GT_TIEU_CHI[kieu].map(function (t) {
+      if (!t.cachTinh) return '<tr class="cha"><td>' + esc(t.ma + '. ' + t.ten) + '</td><td class="so">' + td(t.toiDa) + '</td><td class="so" data-tong="' + esc(t.ma) + '">' + tongHtml(v, t.ma) + '</td></tr>';
+      return '<tr><td>' + esc(t.ma + '. ' + t.ten) + '<details class="cach"><summary>Cách tính điểm</summary><div>' + esc(t.cachTinh) + '</div>' +
+        '<div><b>Tài liệu, số liệu phục vụ đánh giá:</b> ' + esc(t.taiLieu) + '</div></details></td><td class="so">' + td(t.toiDa) + '</td><td class="so">' + o(t) + '</td></tr>';
+    }).join('');
+    h += '<tr class="cha"><td>TỔNG ĐIỂM ĐÁNH GIÁ</td><td class="so">100</td><td class="so" data-tong="TONG">' + tongHtml(v, 'TONG') + '</td></tr></table>' +
+      '<div class="tools" style="margin-top:8px"><button class="btn nho" type="button" data-xuatphieu="1">Tải phiếu chấm điểm ' + tenMauPhieu(v) + ' (Word) để ký</button>' +
+      '<span class="muted">' + (khac ? 'Tệp Word là khung phiếu đã điền điểm theo nhóm; đơn vị ghi tiếp các tiêu chí thành phần theo Bộ tiêu chí của bộ, ngành. ' :
+        'Phiếu điền sẵn điểm và danh sách tài liệu kiểm chứng đã tải lên. ') + 'Ký xong, lưu PDF và tải lên bên dưới (loại tệp "Phiếu chấm điểm").</span></div>';
+    return h + '</div>';
   }
 
   function tepHtml(fs) {
@@ -185,12 +260,48 @@
     var h = '<div class="files"><b>Phiếu chấm điểm và tài liệu kiểm chứng</b>';
     if (!v.maSo) return h + '<p class="muted">Bấm "Gửi dữ liệu" để hệ thống cấp mã số vụ việc, sau đó tải tệp lên.</p></div>';
     h += '<div data-tep="' + esc(v.maSo) + '">' + tepHtml((hs.files || {})[v.maSo] || []) + '</div>';
-    if (hs.duocSua) h += '<div class="up"><div><label>Loại tệp</label><select data-loaitep="1">' + GT_TEP_VU_VIEC.map(function (k) {
-      return '<option value="' + k + '">' + (GT_TEP_NHAN[k] ? esc(GT_TEP_NHAN[k]) : 'Tài liệu kiểm chứng tiêu chí ' + k) + '</option>';
-    }).join('') + '</select></div>' +
-      '<div style="flex:1;min-width:220px"><label>Tên tài liệu (tên loại, số, ngày, cơ quan ban hành)</label><input data-mota="1" maxlength="300" placeholder="Ví dụ: Văn bản giải trình số …, ngày … của …"></div>' +
-      '<div><label>Chọn tệp PDF</label><input type="file" accept="application/pdf,.pdf" multiple data-up="' + esc(v.maSo) + '"></div></div>';
+    if (hs.duocSua) h += '<p class="muted">Có thể gộp toàn bộ hồ sơ của vụ việc vào một tệp PDF (loại "Hồ sơ vụ việc / tài liệu dùng cho nhiều tiêu chí"); không bắt buộc tách theo từng tiêu chí.</p>' +
+      '<div class="up"><div><label>Chọn một hoặc nhiều tệp PDF</label><input type="file" accept="application/pdf,.pdf" multiple data-chon="' + esc(v.maSo) + '"></div></div>' +
+      '<div data-cho="' + esc(v.maSo) + '">' + choHtml(v.maSo) + '</div>';
     return h + '</div>';
+  }
+
+  /** Tệp đã chọn, chờ tải lên: { mã số vụ việc: [{ file, loai, moTa }] }. */
+  var CHO = {};
+  function choHtml(maSo) {
+    var l = CHO[maSo] || [];
+    if (!l.length) return '';
+    return '<table class="cho"><tr><th>Tệp đã chọn</th><th>Loại tệp</th><th>Tên tài liệu (tên loại, số, ngày, cơ quan ban hành)</th></tr>' + l.map(function (x, i) {
+      return '<tr><td>' + esc(x.file.name) + ' <span class="muted">(' + Math.max(1, Math.round(x.file.size / 1024)) + ' KB)</span></td>' +
+        '<td><select data-choi="' + i + '" data-chok="loai">' + GT_TEP_VU_VIEC.map(function (k) {
+          return '<option value="' + k + '"' + (x.loai === k ? ' selected' : '') + '>' + (GT_TEP_NHAN[k] ? esc(GT_TEP_NHAN[k]) : 'Tài liệu kiểm chứng tiêu chí ' + k) + '</option>';
+        }).join('') + '</select></td>' +
+        '<td><input data-choi="' + i + '" data-chok="moTa" maxlength="300" placeholder="Ví dụ: Văn bản giải trình số …, ngày … của …" value="' + esc(x.moTa) + '"></td></tr>';
+    }).join('') + '</table><div class="tools" style="margin-top:6px"><button class="btn nho" type="button" data-tailen="' + esc(maSo) + '">Tải lên ' + l.length + ' tệp</button>' +
+      '<button class="btn phu nho" type="button" data-bochon="' + esc(maSo) + '">Bỏ chọn</button></div>';
+  }
+  function veCho(maSo) {
+    document.querySelectorAll('[data-cho]').forEach(function (b) { if (b.dataset.cho === maSo) b.innerHTML = choHtml(maSo); });
+  }
+  function taiLenCho(maSo, nut) {
+    var l = CHO[maSo] || [], maxB = GT_FILE_MB * 1024 * 1024, chain = Promise.resolve(), conLai = [];
+    var thieu = l.filter(function (x) { return x.loai !== 'PHIEU' && !x.moTa.trim(); });
+    if (thieu.length) { msg('Ghi tên tài liệu (tên loại, số, ngày, cơ quan ban hành) cho tệp "' + thieu[0].file.name + '".', 'warn'); return; }
+    nut.disabled = true;
+    l.forEach(function (x) {
+      chain = chain.then(function () {
+        if (!/\.pdf$/i.test(x.file.name)) { msg('Bỏ qua "' + x.file.name + '": chỉ nhận tệp PDF.', 'warn'); return; }
+        if (x.file.size > maxB) { msg('Bỏ qua "' + x.file.name + '": vượt quá ' + GT_FILE_MB + ' MB.', 'warn'); return; }
+        msg('Đang tải lên "' + x.file.name + '"...');
+        return readB64(x.file).then(function (b64) { return api('taiLen', { maSo: maSo, loaiTep: x.loai, moTa: x.loai === 'PHIEU' && !x.moTa.trim() ? 'Phiếu chấm điểm (đã ký)' : x.moTa.trim(), tenFile: x.file.name, base64: b64 }); })
+          .then(function (r) { capNhatTep(r); msg(r.message, 'ok'); })
+          .catch(function (er) { conLai.push(x); msg('Lỗi tải lên "' + x.file.name + '": ' + er.message, 'err'); });
+      });
+    });
+    chain.then(function () {
+      CHO[maSo] = conLai; veCho(maSo);
+      document.querySelectorAll('[data-chon]').forEach(function (i) { if (i.dataset.chon === maSo) i.value = ''; });
+    });
   }
 
   function renderTepDv() {
@@ -218,6 +329,24 @@
     var t = e.target;
     if (t.dataset.tt) { st.thongTin[t.dataset.tt] = t.value; dirty = true; return; }
     if (t.dataset.kk) { st.keKhai[t.dataset.kk] = t.value; dirty = true; return; }
+    if (t.dataset.choi) {
+      var bc = t.closest('[data-cho]'), xc = bc && (CHO[bc.dataset.cho] || [])[Number(t.dataset.choi)];
+      if (xc) xc[t.dataset.chok] = t.value;
+      return;
+    }
+    if (t.dataset.cham) {
+      var vc = vvCua(t); if (!vc) return;
+      var khoa = vc.boTieuChi === 'KHAC' ? 'chamNhom' : 'cham', so = gtNum(t.value);
+      vc[khoa] = vc[khoa] || {};
+      vc[khoa][t.dataset.cham] = t.value;
+      t.classList.toggle('sai', t.value.trim() !== '' && (isNaN(so) || so < 0 || so > Number(t.dataset.max)));
+      tinhDiem(vc); dirty = true;
+      var dc = t.closest('details.vv2');
+      dc.querySelectorAll('[data-tong]').forEach(function (o) { o.textContent = tongHtml(vc, o.dataset.tong); });
+      dc.querySelector('[data-kq]').innerHTML = kqHtml(vc);
+      renderPhu(true);
+      return;
+    }
     if (t.dataset.vv && t.tagName === 'INPUT') {
       var v = vvCua(t); if (!v) return;
       v[t.dataset.vv] = t.value; dirty = true;
@@ -241,7 +370,16 @@
     if (t.dataset.vv && t.tagName === 'SELECT') {
       var v = vvCua(t); if (!v) return;
       if (t.dataset.vv === 'loai') v.loai = Number(t.value) || ''; else v[t.dataset.vv] = t.value;
-      veLaiVv(v); danhDau(); return;
+      if (t.dataset.vv !== 'hinhThuc') { tinhDiem(v); veLaiVv(v); }
+      danhDau(); return;
+    }
+    if (t.dataset.chon) {
+      var ms = t.dataset.chon, cu = CHO[ms] = CHO[ms] || [];
+      Array.prototype.slice.call(t.files || []).forEach(function (file) {
+        cu.push({ file: file, loai: /phi[eếê]u/i.test(file.name) ? 'PHIEU' : 'CHUNG', moTa: '' });
+      });
+      t.value = '';
+      veCho(ms); return;
     }
     if (t.dataset.up) onUpload(t);
   }
@@ -265,6 +403,24 @@
       if (t.dataset.chac !== '1') { t.dataset.chac = '1'; t.textContent = 'Xác nhận xóa'; return; }
       t.disabled = true;
       api('xoaFile', { fileId: t.dataset.xoatep }).then(function (r) { capNhatTep(r); msg(r.message, 'ok'); }).catch(function (er) { msg(er.message, 'err'); t.disabled = false; });
+      return;
+    }
+    if (t.dataset.tailen) { taiLenCho(t.dataset.tailen, t); return; }
+    if (t.dataset.bochon) { CHO[t.dataset.bochon] = []; veCho(t.dataset.bochon); return; }
+    if (t.dataset.xuatphieu || t.dataset.xuattt02) {
+      try {
+        var bn = banNhap();
+        if (t.dataset.xuatphieu) {
+          var vp = vvCua(t); if (!vp) return;
+          if (gtBlank(vp.diem)) msg('Vụ việc chưa chấm đủ điểm các tiêu chí; phiếu tải về còn ô trống.', 'warn');
+          else if (!vp.maSo) msg('Vụ việc chưa có mã số. Bấm "Gửi dữ liệu" để được cấp mã số rồi tải lại phiếu.', 'warn');
+          else msg(dirty ? 'Đã xuất phiếu theo dữ liệu trên trang, trong đó có nội dung chưa gửi. Nhớ bấm "Gửi dữ liệu".' : 'Đã xuất phiếu chấm điểm.', dirty ? 'warn' : 'ok');
+          window.GT_XUAT.xuat('phieu', bn, vp);
+        } else {
+          window.GT_XUAT.xuat('tt02', bn, t.dataset.xuattt02);
+          msg('Đã xuất báo cáo tổng hợp của cá nhân (Mẫu TT-02).', 'ok');
+        }
+      } catch (er) { msg('Không xuất được tệp: ' + er.message, 'err'); }
       return;
     }
     if (t.dataset.xuat) {

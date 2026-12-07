@@ -31,13 +31,13 @@ var GT_NGUON = [
 
 /** Loại tệp của một vụ việc (đặt tên tệp theo mã số vụ việc và mã tiêu chí). */
 var GT_TEP_VU_VIEC = ['PHIEU', 'CHUNG', 'A.1', 'A.2', 'A.3', 'B.1', 'B.2', 'B.3', 'B.4', 'B.5', 'C.1', 'C.2', 'D.1', 'D.2', 'D.3', 'Đ.1', 'Đ.2', 'E.1', 'E.2'];
-var GT_TEP_NHAN = { PHIEU: 'Phiếu chấm điểm (đã ký)', CHUNG: 'Tài liệu dùng cho nhiều tiêu chí' };
+var GT_TEP_NHAN = { PHIEU: 'Phiếu chấm điểm (đã ký)', CHUNG: 'Hồ sơ vụ việc / tài liệu dùng cho nhiều tiêu chí' };
 /** Tệp của đơn vị (không gắn vụ việc). */
 var GT_TEP_DON_VI = [
   { k: 'BAOCAO', t: 'Báo cáo của cơ quan, đơn vị (bản đã ký)' },
   { k: 'MAU03', t: 'Mẫu số 03 (bản đã ký)' },
   { k: 'MAU04', t: 'Mẫu số 04 (bản đã ký)' },
-  { k: 'CANHAN', t: 'Báo cáo tổng hợp của cá nhân (Mẫu TT-02 hoặc Mẫu số 05)' },
+  { k: 'CANHAN', t: 'Báo cáo tổng hợp của cá nhân (Mẫu TT-02 hoặc Mẫu số 05, bản đã ký)' },
   { k: 'DMKC', t: 'Danh mục tài liệu kiểm chứng (bản đã ký)' }
 ];
 
@@ -98,7 +98,9 @@ function gtKetQua(v) {
 
 /**
  * Kiểm tra, chuẩn hóa danh mục vụ việc do trình duyệt gửi lên. Ném lỗi tiếng Việt nếu không hợp lệ.
- * Mỗi vụ việc: { id, stt, phan: 'I'|'II', ten, chuThe, noiCongTac, loai, boTieuChi: '968'|'KHAC', tenBoTieuChi, diem, vbDanhGia, ghiChu }
+ * Mỗi vụ việc: { id, stt, phan: 'I'|'II', ten, chuThe, noiCongTac, loai, boTieuChi: '968'|'KHAC', tenBoTieuChi, diem, vbDanhGia, ghiChu,
+ *   nguoiYeuCau, thoiGianGT, hinhThuc, cham: {mã tiêu chí: điểm} (Bộ tiêu chí 968), chamNhom: {A..E: điểm} (Bộ tiêu chí của bộ, ngành) }
+ * Dùng các hàm của gas/03_TieuChi.js.
  */
 function gtCleanVuViec(list) {
   if (!Array.isArray(list)) throw new Error('Danh mục vụ việc không hợp lệ.');
@@ -131,7 +133,26 @@ function gtCleanVuViec(list) {
       o.vbDanhGia = s('vbDanhGia', 300);
       if (!o.vbDanhGia) throw new Error(n + 'vụ việc loại (3) phải ghi số, ngày văn bản kết quả đánh giá theo yêu cầu.');
     }
-    if ((l.cham || l.daCo) && !gtBlank(r.diem)) {
+    if (l.cham) {
+      // Cách chấm điểm: bắt buộc chấm từng tiêu chí trên trang; tổng điểm do hệ thống cộng, không nhận tổng điểm gõ tay.
+      var c;
+      try {
+        if (o.boTieuChi === 'KHAC') {
+          c = gtCleanChamNhom(r.chamNhom);
+          if (c.thieu.length) throw new Error('chưa ghi điểm nhóm tiêu chí ' + c.thieu.join(', ') + '.');
+          o.chamNhom = c.cham;
+        } else {
+          o.nguoiYeuCau = s('nguoiYeuCau', 300); o.thoiGianGT = s('thoiGianGT', 60); o.hinhThuc = s('hinhThuc', 60);
+          if (!o.nguoiYeuCau) throw new Error('chưa ghi cơ quan, tổ chức, cá nhân yêu cầu giải trình.');
+          if (!o.thoiGianGT) throw new Error('chưa ghi thời gian thực hiện việc giải trình (tháng, năm).');
+          if (!o.hinhThuc) throw new Error('chưa chọn hình thức giải trình.');
+          c = gtCleanCham(gtKieuPhieu(o), r.cham);
+          if (c.thieu.length) throw new Error('chưa chấm điểm ' + (c.thieu.length > 4 ? c.thieu.length + ' tiêu chí' : 'tiêu chí ' + c.thieu.join(', ')) + '. Mở mục "Chấm điểm" của vụ việc để chấm đủ các tiêu chí.');
+          o.cham = c.cham;
+        }
+      } catch (e) { throw new Error(n + e.message); }
+      o.diem = c.diem;
+    } else if (l.daCo && !gtBlank(r.diem)) {
       var d = gtNum(r.diem);
       if (isNaN(d) || d < 0 || d > 100) throw new Error(n + 'điểm phải là số từ 0 đến 100.');
       o.diem = Math.round(d * 100) / 100;
@@ -227,7 +248,7 @@ function gtCleanKeKhai(k) {
 
 if (typeof module !== 'undefined') {
   module.exports = {
-    GT_NAM: GT_NAM, GT_FILE_MB: GT_FILE_MB, GT_LOAI: GT_LOAI, GT_NGUON: GT_NGUON, GT_TEP_VU_VIEC: GT_TEP_VU_VIEC, GT_TEP_DON_VI: GT_TEP_DON_VI,
+    GT_NAM: GT_NAM, GT_FILE_MB: GT_FILE_MB, GT_LOAI: GT_LOAI, GT_NGUON: GT_NGUON, GT_TEP_VU_VIEC: GT_TEP_VU_VIEC, GT_TEP_NHAN: GT_TEP_NHAN, GT_TEP_DON_VI: GT_TEP_DON_VI,
     GT_MAU03_DONG: GT_MAU03_DONG, gtLoai: gtLoai, gtNum: gtNum, gtMaSo: gtMaSo, gtTenTep: gtTenTep, gtSttTep: gtSttTep, gtKhongDau: gtKhongDau,
     gtKetQua: gtKetQua, gtCleanVuViec: gtCleanVuViec, gtMau03: gtMau03, gtTyLe: gtTyLe, gtXepLoai: gtXepLoai, gtXepLoaiCaNhan: gtXepLoaiCaNhan,
     gtKhongPhaiDanhGia: gtKhongPhaiDanhGia, gtSo2: gtSo2, gtCleanKeKhai: gtCleanKeKhai
