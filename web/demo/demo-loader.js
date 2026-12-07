@@ -43,6 +43,7 @@
     if (req.token !== 'demo-qt') return { success: false, hetPhien: true, message: 'Phiên làm việc đã hết hạn, vui lòng đăng nhập lại.' };
     if (req.action === 'qtDuLieu') return qtDuLieu(d);
     if (req.action === 'qtDangXuat') return { success: true };
+    if (req.action === 'qtGhiSheet') return { success: true, message: 'Thử nghiệm: không ghi Google Sheet.' };
     if (req.action === 'qtHoSo') { var h = hoSo(d, req.maDonVi); h.duocSua = false; h.lyDoKhoa = 'Chế độ xem của Thanh tra tỉnh: chỉ xem, không sửa dữ liệu của đơn vị.'; h.raSoat = d.rs[req.maDonVi] || null; return h; }
     if (req.action === 'qtLuuRaSoat') {
       var ma = req.maDonVi, list = d.vv[ma] || [], rs = gtCleanRaSoat(list, req.raSoat), cu = d.rs[ma] || {}, k = gtRs(rs.trangThai).khoa;

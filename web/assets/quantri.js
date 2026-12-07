@@ -90,7 +90,8 @@
     h += '<div class="card"><h2>Xuất biểu tổng hợp toàn tỉnh (Word)</h2><div class="tools">' +
       [['mau02', 'Mẫu số 02 - Xếp loại'], ['mau03', 'Mẫu số 03 - Số liệu'], ['mau04', 'Mẫu số 04 - Danh mục vụ việc'], ['dmkc', 'Danh mục tài liệu kiểm chứng'], ['baoCao', 'Dự thảo Báo cáo của UBND tỉnh'], ['thamKhao', 'Nội dung đơn vị tự báo cáo (tham khảo)']]
         .map(function (x) { return '<button class="btn vien nho" type="button" data-xuat="' + x[0] + '">' + x[1] + '</button>'; }).join('') +
-      '<button class="btn phu nho" type="button" data-csv="1">Danh sách đơn vị chưa gửi (CSV)</button></div>' +
+      '<button class="btn phu nho" type="button" data-csv="1">Danh sách đơn vị chưa gửi (CSV)</button>' +
+      '<button class="btn phu nho" type="button" data-ghisheet="1">Ghi bảng tiến độ, tổng hợp vào Google Sheet</button></div>' +
       '<p class="muted" style="margin:8px 0 0">Hồ sơ gửi Thanh tra Chính phủ trước ngày 25/01/2027: Báo cáo của UBND tỉnh kèm Mẫu số 02, 03, 04 và danh mục tài liệu kiểm chứng điện tử. Vụ việc do Văn phòng UBND tỉnh thống kê (của UBND tỉnh, Chủ tịch UBND tỉnh) xếp tại Phần I Mẫu số 02.</p></div>';
     h += '<div class="card"><div class="tools">' +
       '<select id="fLoai">' + o('', 'Tất cả đơn vị', loc.loai) + o('SO', 'Sở, ngành, đơn vị thuộc UBND tỉnh', loc.loai) + o('XA', 'UBND xã, phường', loc.loai) + '</select>' +
@@ -191,6 +192,7 @@
     var d = t.dataset;
     if (d.xuat) { try { GT_XUAT.xuatTinh(d.xuat, toanTinh(), tamTinh()); } catch (er) { tb(er.message, 'err'); } return; }
     if (d.csv) { csvChuaGui(); return; }
+    if (d.ghisheet) { t.disabled = true; tb('Đang ghi bảng TIEN_DO, TONG_HOP...'); api('qtGhiSheet', {}).then(function (r) { tb(r.message, 'ok'); }).catch(function (er) { tb(er.message, 'err'); }).then(function () { t.disabled = false; }); return; }
     if (d.xem) { window.open('nop.html?' + (DEMO ? 'demo=1&' : '') + 'qt=' + encodeURIComponent(d.xem)); return; }
     if (d.rs) { moRaSoat(d.rs); return; }
     if (d.ve) { veBang(); return; }
