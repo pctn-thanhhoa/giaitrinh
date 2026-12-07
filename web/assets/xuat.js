@@ -421,6 +421,149 @@
     return D.pack(b);
   }
 
+  // ---------------- Biểu tổng hợp toàn tỉnh (trang rà soát của Thanh tra tỉnh) ----------------
+  var TINH = 'UBND tỉnh Thanh Hóa';
+  function tenCq(u) { return u.loai === 'XA' ? 'UBND ' + lcDau(u.ten) : u.ten; }
+  /**
+   * Gộp dữ liệu các đơn vị thành một "hồ sơ" của UBND tỉnh để dựng Mẫu số 03, 04 và Danh mục tài liệu kiểm chứng toàn tỉnh.
+   * T: { donVi: [{ma, ten, loai}], vuViec: { mã: danh mục đã áp điểm chính thức }, files: { mã: { mã số: [tệp] } } }.
+   */
+  function hsTinh(T) {
+    var ds = [], files = {};
+    (T.donVi || []).forEach(function (u) {
+      ((T.vuViec || {})[u.ma] || []).forEach(function (v) {
+        var o = Object.assign({}, v);
+        if (o.phan === 'II' && !o.noiCongTac) o.noiCongTac = tenCq(u);
+        ds.push(o);
+        if (((T.files || {})[u.ma] || {})[v.maSo]) files[v.maSo] = T.files[u.ma][v.maSo];
+      });
+    });
+    return { donVi: { ma: 'TINH', ten: TINH, loai: 'TINH' }, vuViec: ds, files: files, keKhai: {} };
+  }
+  function tyLeS(r) { return r.tyLe === null ? '' : gtSo2(r.tyLe) + '%'; }
+
+  function mau02(T) {
+    var D = tao(true), m = gtMau02(T.donVi, T.vuViec), sz = 24, g = { sz: sz, jc: 'center' }, o = { sz: sz };
+    var W = [5, 33, 14, 14, 14, 12, 8];
+    function dau(cot) {
+      return D.tr(['TT', cot, 'Số vụ việc, yêu cầu giải trình được đánh giá ở mức "Đạt"\n(A)', 'Tổng số vụ việc, yêu cầu phải giải trình trong năm\n(B)',
+        'Tỷ lệ số vụ việc, yêu cầu giải trình được đánh giá ở mức "Đạt" trên Tổng số vụ việc, yêu cầu phải giải trình trong năm\n(A/B x 100%)', 'Kết quả xếp loại', 'Ghi chú']
+        .map(function (t) { return D.tc(t, 0, { jc: 'center', b: true, sz: sz, v: 'center' }); }), true);
+    }
+    function bang(cot, rows, tong, nhan) {
+      var r = [dau(cot)];
+      rows.forEach(function (x, i) {
+        var u = (T.donVi || []).filter(function (d) { return d.ma === x.ma; })[0] || { ten: x.ten };
+        r.push(D.tr([D.tc(String(i + 1), 0, g), D.tc(tenCq(u), 0, o), D.tc(String(x.dat), 0, g), D.tc(String(x.tong), 0, g), D.tc(tyLeS(x), 0, g), D.tc(x.xepLoai, 0, g),
+          D.tc(!x.tong ? 'Không có vụ việc phải đánh giá' : x.chuaCham ? x.chuaCham + ' vụ việc chưa có điểm' : '', 0, { sz: 22 })]));
+      });
+      r.push(D.tr([D.tc('Tổng cộng', 0, { span: 2, jc: 'center', b: true, sz: sz }), D.tc(tong.dat + ' (' + nhan[0] + ')', 0, { sz: sz, jc: 'center', b: true }),
+        D.tc(tong.tong + ' (' + nhan[1] + ')', 0, { sz: sz, jc: 'center', b: true }), D.tc('', 0, g), D.tc('', 0, g), D.tc('', 0, g)]));
+      return D.tbl(W, r, true);
+    }
+    var b = D.p('Mẫu số 02', { jc: 'right', b: true }) + D.p(KEM3910, { jc: 'right', i: true, sz: 24 }) +
+      D.p('BIỂU TỔNG HỢP KẾT QUẢ XẾP LOẠI ĐÁNH GIÁ HIỆU QUẢ THỰC HIỆN TRÁCH NHIỆM GIẢI TRÌNH', { jc: 'center', b: true, before: 160 }) +
+      D.p('TRONG THỰC HIỆN NHIỆM VỤ, CÔNG VỤ NĂM ' + GT_NAM, { jc: 'center', b: true }) +
+      D.p('(Kèm theo Báo cáo số …… ngày …… của ' + TINH + ')', { jc: 'center', i: true }) +
+      D.p('CƠ QUAN: ỦY BAN NHÂN DÂN TỈNH THANH HÓA', { before: 160, after: 120, b: true }) +
+      D.p('I. Kết quả xếp loại các sở, ngành, đơn vị thuộc Ủy ban nhân dân tỉnh', { b: true, after: 80 }) + bang('Tên sở, ngành, đơn vị', m.I, m.tong.I, ['Tổng 1', 'Tổng 2']) +
+      D.p('II. Kết quả xếp loại Ủy ban nhân dân xã, phường', { b: true, before: 200, after: 80 }) + bang('Tên Ủy ban nhân dân xã, phường', m.II, m.tong.II, ['Tổng 3', 'Tổng 4']) +
+      D.p('III. Kết quả xếp loại Ủy ban nhân dân tỉnh', { b: true, before: 200, after: 80 }) +
+      D.tbl([22, 22, 26, 18, 12], [D.tr(['Số vụ việc, yêu cầu giải trình được đánh giá ở mức "Đạt"\n(C)', 'Tổng số vụ việc, yêu cầu phải giải trình trong năm\n(D)',
+        'Tỷ lệ số vụ việc, yêu cầu giải trình được đánh giá ở mức "Đạt" trên Tổng số vụ việc, yêu cầu phải giải trình trong năm\n(C/D x 100%)', 'Kết quả xếp loại', 'Ghi chú']
+        .map(function (t) { return D.tc(t, 0, { jc: 'center', b: true, sz: sz, v: 'center' }); }), true),
+        D.tr([D.tc(String(m.tinh.dat), 0, g), D.tc(String(m.tinh.tong), 0, g), D.tc(tyLeS(m.tinh), 0, g), D.tc(m.tinh.xepLoai, 0, g), D.tc(m.chuaCham ? m.chuaCham + ' vụ việc chưa có điểm' : '', 0, { sz: 22 })])], true) +
+      D.p('Ghi chú: C = Tổng 1 + Tổng 3; D = Tổng 2 + Tổng 4. Tổng số vụ việc, yêu cầu phải giải trình trong năm là số vụ việc, yêu cầu giải trình trong năm đáp ứng điều kiện giải trình theo quy định pháp luật và số vụ việc, yêu cầu giải trình từ năm trước chưa đánh giá chuyển sang năm đánh giá hiện tại, không bao gồm các vụ việc, yêu cầu giải trình được chuyển sang năm đánh giá tiếp theo. Tỷ lệ phần trăm được tính đến hai chữ số thập phân sau dấu phẩy, không làm tròn lên để đạt ngưỡng.', { sz: 22, i: true, before: 120, jc: 'both' }) +
+      kyBieu(D);
+    return D.pack(b);
+  }
+
+  /** Dự thảo báo cáo của UBND tỉnh gửi Thanh tra Chính phủ (nội dung theo mục 3.4 Công văn số 3910/TTCP-C.IV). Phần nhận xét để trống cho người soạn. */
+  function baoCaoTinh(T) {
+    var D = tao(false), than = D.than, hs = hsTinh(T), ds = hs.vuViec, m = gtMau03(ds), m2 = gtMau02(T.donVi, T.vuViec);
+    var H = function (t) { return than(t, { b: true, before: 120, keep: true }); };
+    var dv = T.donVi || [], so = dv.filter(function (u) { return u.loai !== 'XA'; }), xa = dv.filter(function (u) { return u.loai === 'XA'; });
+    var daGui = dv.filter(function (u) { return u.trangThai === 'Đã gửi'; }).length;
+    var duoc = ds.filter(function (v) { return gtLoai(v.loai).tinh; }), n968 = duoc.filter(function (v) { return v.boTieuChi === '968'; }).length, khac = {}, tt = 1;
+    duoc.forEach(function (v) { if (v.boTieuChi === 'KHAC') khac[v.tenBoTieuChi] = (khac[v.tenBoTieuChi] || 0) + 1; });
+    function demXl(rows) {
+      var d = function (t) { return rows.filter(function (r) { return r.xepLoai === t; }).length; };
+      var k = rows.filter(function (r) { return !r.tong; }).length, c = rows.filter(function (r) { return r.tong && !r.xepLoai; }).length;
+      return '"Thực hiện tốt": ' + d('Thực hiện tốt') + ' đơn vị; "Đạt yêu cầu": ' + d('Đạt yêu cầu') + ' đơn vị; "Không đạt yêu cầu": ' + d('Không đạt yêu cầu') + ' đơn vị; không có vụ việc phải đánh giá nên không xếp loại: ' + k + ' đơn vị' +
+        (c ? '; chưa xếp loại do còn vụ việc chưa có điểm: ' + c + ' đơn vị' : '') + '.';
+    }
+    var b = D.tbl([40, 60], [D.tr([
+      D.tc([D.p([{ t: 'ỦY BAN NHÂN DÂN', b: true }, { t: '\nTỈNH THANH HÓA', b: true }], { jc: 'center', sz: 26 }), D.p('Số:        /BC-UBND', { jc: 'center', sz: 26, before: 120 })], 0),
+      D.tc([D.p([{ t: 'CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM', b: true, sz: 26 }, { t: '\nĐộc lập - Tự do - Hạnh phúc', b: true }], { jc: 'center' }),
+        D.p('Thanh Hóa, ngày      tháng      năm 2027', { jc: 'center', i: true, before: 120 })], 0)])], false) +
+      D.p('BÁO CÁO', { jc: 'center', b: true, before: 240 }) +
+      D.p('Kết quả đánh giá hiệu quả thực hiện trách nhiệm giải trình\ntrong thực hiện nhiệm vụ, công vụ năm ' + GT_NAM, { jc: 'center', b: true }) +
+      D.p('Kính gửi: Thanh tra Chính phủ.', { jc: 'center', before: 240, after: 240 }) +
+      than('Thực hiện Thông tư số 02/2026/TT-TTCP ngày 30/6/2026 của Thanh tra Chính phủ, Công văn số 3910/TTCP-C.IV ngày 21/10/2026 của Thanh tra Chính phủ, Ủy ban nhân dân tỉnh Thanh Hóa báo cáo kết quả đánh giá hiệu quả thực hiện trách nhiệm giải trình trong thực hiện nhiệm vụ, công vụ năm ' + GT_NAM + ' như sau:') +
+      H('I. VIỆC LÃNH ĐẠO, CHỈ ĐẠO TỔ CHỨC THỰC HIỆN ĐÁNH GIÁ') +
+      than('1. UBND tỉnh ban hành Kế hoạch số 481/KH-UBND ngày 04/12/2026 về đánh giá hiệu quả thực hiện trách nhiệm giải trình trong thực hiện nhiệm vụ, công vụ năm ' + GT_NAM + '; giao Thanh tra tỉnh là cơ quan đầu mối hướng dẫn, đôn đốc, rà soát, kiểm tra và tổng hợp kết quả đánh giá.') +
+      than('2. Thanh tra tỉnh ban hành Hướng dẫn số …… ngày ……; ' + CHAM + CHAM) +
+      than('3. Số liệu đánh giá được tính ' + KY + '. Có ' + daGui + '/' + dv.length + ' cơ quan, đơn vị gửi kết quả tự đánh giá (' + so.length + ' sở, ban, ngành, đơn vị thuộc UBND tỉnh; ' + xa.length + ' UBND xã, phường), trong đó ' +
+        dv.filter(function (u) { return u.trangThai === 'Đã gửi' && gtMau03((T.vuViec || {})[u.ma] || [])['3'] > 0; }).length + ' cơ quan, đơn vị có vụ việc, yêu cầu giải trình được đánh giá.') +
+      H('II. CÁC BỘ TIÊU CHÍ ĐƯỢC ÁP DỤNG');
+    if (n968) b += than((tt++) + '. Bộ tiêu chí ban hành kèm theo Quyết định số 968/QĐ-TTCP ngày 21/10/2026 của Tổng Thanh tra Chính phủ: ' + n968 + ' vụ việc.');
+    Object.keys(khac).forEach(function (t) { b += than((tt++) + '. ' + t + ': ' + khac[t] + ' vụ việc.'); });
+    if (tt === 1) b += than('Không có vụ việc, yêu cầu giải trình được đánh giá.');
+    b += H('III. KẾT QUẢ ĐÁNH GIÁ') +
+      than('1. Tổng số vụ việc, yêu cầu giải trình phát sinh trong năm của UBND tỉnh: ' + m['1'] + ', trong đó:') +
+      than('a) Số vụ việc, yêu cầu giải trình trong năm không đáp ứng điều kiện giải trình theo quy định của pháp luật: ' + m['1.1'] + ';') +
+      than('b) Số vụ việc, yêu cầu giải trình trong năm đáp ứng điều kiện giải trình theo quy định của pháp luật: ' + m['1.2'] + ', trong đó:') +
+      than('- Số vụ việc được giải trình trong năm: ' + m['1.2.1'] + ', gồm: số đã hoàn thành giải trình và chưa được đánh giá theo yêu cầu: ' + m['1.2.1.1'] +
+        '; số đã hoàn thành giải trình và đã được đánh giá theo yêu cầu: ' + m['1.2.1.2'] + '; số đến hết ngày 14/12/' + GT_NAM + ' chưa hoàn thành việc giải trình và đã quá hạn giải trình: ' + m['1.2.1.3'] +
+        '; số đến hết ngày 14/12/' + GT_NAM + ' chưa hoàn thành việc giải trình và vẫn trong thời hạn giải trình (chuyển sang năm đánh giá tiếp theo): ' + m['1.2.1.4'] + ';') +
+      than('- Số vụ việc không được thực hiện giải trình trong năm: ' + m['1.2.2'] + '.') +
+      than('2. Số vụ việc, yêu cầu giải trình từ năm trước chưa đánh giá chuyển sang năm đánh giá hiện tại: ' + m['2'] + '.') +
+      than('3. Số vụ việc, yêu cầu giải trình được đánh giá: ' + m['3'] + ', trong đó: số vụ việc được đánh giá "Đạt": ' + m['4'] + '; số vụ việc được đánh giá "Không đạt": ' + m['5'] + (m.chuaCham ? '; chưa có điểm: ' + m.chuaCham : '') + '.') +
+      than('(Chi tiết tại Mẫu số 03, Mẫu số 04 kèm theo).', { i: true }) +
+      H('IV. KẾT QUẢ XẾP LOẠI') +
+      than('1. Đối với ' + so.length + ' sở, ban, ngành, đơn vị thuộc UBND tỉnh: ' + demXl(m2.I)) +
+      than('2. Đối với ' + xa.length + ' UBND xã, phường: ' + demXl(m2.II)) +
+      than('3. Đối với UBND tỉnh: số vụ việc, yêu cầu giải trình được đánh giá ở mức "Đạt" là ' + m2.tinh.dat + ' trên tổng số ' + m2.tinh.tong + ' vụ việc, yêu cầu phải giải trình trong năm' +
+        (m2.tinh.tyLe === null ? '; không có vụ việc phải đánh giá nên không xếp loại.' : ', đạt tỷ lệ ' + gtSo2(m2.tinh.tyLe) + '%; xếp loại: "' + (m2.tinh.xepLoai || CHAM) + '".')) +
+      than('(Chi tiết tại Mẫu số 02 kèm theo).', { i: true }) +
+      H('V. NHẬN XÉT, ĐÁNH GIÁ') +
+      than('1. Ưu điểm: ' + CHAM + CHAM) + than('2. Hạn chế, thiếu sót: ' + CHAM + CHAM);
+    var kd = ds.filter(function (v) { return gtKetQua(v) === 'Không đạt'; });
+    b += than('3. Trách nhiệm của cơ quan, tổ chức, đơn vị, cá nhân có vụ việc, yêu cầu giải trình được đánh giá "Không đạt": ' + (kd.length ? 'có ' + kd.length + ' vụ việc, cụ thể:' : 'không có vụ việc được đánh giá "Không đạt".'));
+    if (kd.length) {
+      var sz = 24, rows = [D.tr(['TT', 'Mã số', 'Tên vụ việc, yêu cầu giải trình', 'Cơ quan, đơn vị, cá nhân giải trình', 'Điểm', 'Nguyên nhân, trách nhiệm'].map(function (t) { return D.tc(t, 0, { jc: 'center', b: true, sz: sz, v: 'center' }); }), true)];
+      kd.forEach(function (v, i) {
+        rows.push(D.tr([D.tc(String(i + 1), 0, { sz: sz, jc: 'center' }), D.tc(v.maSo || '', 0, { sz: sz, jc: 'center' }), D.tc(v.ten, 0, { sz: sz }), D.tc(v.chuThe + (v.phan === 'II' && v.noiCongTac ? ' (' + v.noiCongTac + ')' : ''), 0, { sz: sz }),
+          D.tc(gtLoai(v.loai).khongDat ? 'Không giải trình' : gtSo2(gtNum(v.diem)), 0, { sz: sz, jc: 'center' }), D.tc('', 0, { sz: sz })]));
+      });
+      b += D.tbl([6, 15, 31, 22, 10, 16], rows, true);
+    }
+    b += than('4. Biện pháp xử lý vi phạm quy định pháp luật về thực hiện trách nhiệm giải trình (nếu có): ' + CHAM + CHAM) +
+      than('5. Biện pháp khắc phục hạn chế, thiếu sót: ' + CHAM + CHAM) +
+      H('VI. KIẾN NGHỊ, ĐỀ XUẤT') + than(CHAM + CHAM) +
+      than('Ủy ban nhân dân tỉnh Thanh Hóa báo cáo Thanh tra Chính phủ./.', { before: 120 }) +
+      than([{ t: 'Hồ sơ kèm theo: (1) Mẫu số 02; (2) Mẫu số 03; (3) Mẫu số 04; (4) Danh mục tài liệu kiểm chứng theo định dạng điện tử.', i: true }]) +
+      D.p('', { before: 200 }) + kyTen(D,
+        [D.p([{ t: 'Nơi nhận:', b: true, i: true, sz: 24 }, { t: '\n- Như trên;\n- Chủ tịch, các Phó Chủ tịch UBND tỉnh;\n- Thanh tra tỉnh;\n- Lưu: VT, ….', sz: 22 }])],
+        [D.p([{ t: 'TM. ỦY BAN NHÂN DÂN', b: true }], { jc: 'center' })]);
+    return D.pack(b);
+  }
+
+  /** Tài liệu tham khảo cho người soạn báo cáo: nội dung nhận xét, kiến nghị do các đơn vị tự báo cáo. Không phải văn bản phát hành. */
+  function thamKhao(T) {
+    var D = tao(false), b = D.p('TỔNG HỢP NỘI DUNG CÁC CƠ QUAN, ĐƠN VỊ TỰ BÁO CÁO', { jc: 'center', b: true }) +
+      D.p('(Tài liệu tham khảo phục vụ xây dựng báo cáo của UBND tỉnh)', { jc: 'center', i: true, after: 200 }), n = 0;
+    var MUC = [['uuDiem', 'Ưu điểm'], ['hanChe', 'Hạn chế, thiếu sót'], ['trachNhiem', 'Trách nhiệm đối với vụ việc "Không đạt"'], ['xuLy', 'Biện pháp xử lý vi phạm'], ['khacPhuc', 'Biện pháp khắc phục'], ['kienNghi', 'Kiến nghị, đề xuất']];
+    (T.donVi || []).forEach(function (u) {
+      var k = (T.keKhai || {})[u.ma] || {}, co = MUC.filter(function (x) { return k[x[0]]; });
+      if (!co.length) return;
+      b += D.than((++n) + '. ' + tenCq(u), { b: true, before: 160, keep: true });
+      co.forEach(function (x) { b += D.than(x[1] + ':', { i: true }) + D.doan(k[x[0]]); });
+    });
+    if (!n) b += D.than('Chưa có cơ quan, đơn vị nào ghi nội dung nhận xét, kiến nghị.');
+    return D.pack(b);
+  }
+
   function taiVe(bytes, ten) {
     var a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }));
@@ -431,7 +574,12 @@
   }
 
   var LOAI = { baoCao: [baoCao, 'Bao_cao'], mau03: [mau03, 'Mau_so_03'], mau04: [mau04, 'Mau_so_04'], dmkc: [dmkc, 'Mau_DMKC'] };
-  var api = { _tao: tao, phieu: phieu, tt02: tt02, xuat: function (loai, hs, doiTuong) {
+  var TINH_LOAI = { mau02: [mau02, 'Mau_so_02'], mau03: [function (T) { return mau03(hsTinh(T)); }, 'Mau_so_03'], mau04: [function (T) { return mau04(hsTinh(T)); }, 'Mau_so_04'],
+    dmkc: [function (T) { return dmkc(hsTinh(T)); }, 'Danh_muc_tai_lieu_kiem_chung'], baoCao: [baoCaoTinh, 'Du_thao_Bao_cao_UBND_tinh'], thamKhao: [thamKhao, 'Tong_hop_noi_dung_don_vi_tu_bao_cao'] };
+  var api = { _tao: tao, phieu: phieu, tt02: tt02, hsTinh: hsTinh, tinh: function (loai, T) { return TINH_LOAI[loai][0](T); },
+    /** Xuất biểu toàn tỉnh; tamTinh: còn đơn vị chưa chốt kết quả rà soát thì tên tệp ghi "tam_tinh". */
+    xuatTinh: function (loai, T, tamTinh) { taiVe(TINH_LOAI[loai][0](T), 'GT' + String(GT_NAM).slice(-2) + '_Thanh_Hoa_' + TINH_LOAI[loai][1] + (tamTinh ? '_tam_tinh' : '')); },
+    xuat: function (loai, hs, doiTuong) {
     var goc = 'GT' + String(GT_NAM).slice(-2) + '.' + hs.donVi.ma;
     if (loai === 'phieu') return taiVe(phieu(hs, doiTuong), (doiTuong.maSo || goc) + '_Phieu_cham_diem');
     if (loai === 'tt02') return taiVe(tt02(hs, doiTuong), goc + '_Mau_TT-02_' + gtKhongDau(tachTen(doiTuong).ten));

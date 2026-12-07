@@ -10,25 +10,60 @@
       document.head.appendChild(s);
     });
   }
-  window.GT_DEMO_READY = load('gas/01_Units.js').then(function () { return load('gas/02_Logic.js'); }).then(function () { window.GT_DEMO_API = demoApi; });
+  window.GT_DEMO_READY = load('gas/01_Units.js').then(function () { return load('gas/02_Logic.js'); }).then(function () { return typeof gtCleanCham === 'function' ? null : load('gas/03_TieuChi.js'); }).then(function () { window.GT_DEMO_API = demoApi; });
 
   var DB = 'gt2026_demo_db';
   function db() {
     var d;
     try { d = JSON.parse(localStorage.getItem(DB)); } catch (e) { d = null; }
     d = d || {};
-    ['units', 'kk', 'vv', 'files'].forEach(function (k) { d[k] = d[k] || {}; });
+    ['units', 'kk', 'vv', 'files', 'rs'].forEach(function (k) { d[k] = d[k] || {}; });
     return d;
   }
   function put(d) { localStorage.setItem(DB, JSON.stringify(d)); }
   function now() { return new Date().toLocaleString('vi-VN'); }
   function unitOf(ma) { return GT_UNITS_SEED.filter(function (u) { return u.ma === ma; })[0]; }
 
+  function rsDonVi(d, ma) {
+    var rs = d.rs[ma];
+    if (!rs || !gtRs(rs.trangThai).hien) return null;
+    var o = Object.assign({}, rs);
+    if (rs.trangThai === 'BO_SUNG') o.vuViec = {};
+    return o;
+  }
+  function qtDuLieu(d) {
+    return { success: true, nam: '2026', hanNop: '24/12/2026 23:59', luc: now(), vuViec: d.vv, keKhai: d.kk, files: d.files, raSoat: d.rs,
+      donVi: GT_UNITS_SEED.map(function (u) { var i = d.units[u.ma] || {}; return { ma: u.ma, ten: u.ten, loai: u.loai, nhom: u.nhom, trangThai: i.trangThai || 'Chưa gửi', nopLuc: i.nopLuc || '', dauMoi: i.dauMoi || '', chucVu: i.chucVu || '', dienThoai: i.dienThoai || '' }; }) };
+  }
+  function qt(d, req) {
+    if (req.action === 'qtDangNhap') {
+      if (String(req.maQuanTri).toUpperCase() !== 'DEMO') return { success: false, message: 'Mã quản trị không đúng (thử nghiệm: DEMO).' };
+      var r = qtDuLieu(d); r.token = 'demo-qt'; return r;
+    }
+    if (req.token !== 'demo-qt') return { success: false, hetPhien: true, message: 'Phiên làm việc đã hết hạn, vui lòng đăng nhập lại.' };
+    if (req.action === 'qtDuLieu') return qtDuLieu(d);
+    if (req.action === 'qtDangXuat') return { success: true };
+    if (req.action === 'qtHoSo') { var h = hoSo(d, req.maDonVi); h.duocSua = false; h.lyDoKhoa = 'Chế độ xem của Thanh tra tỉnh: chỉ xem, không sửa dữ liệu của đơn vị.'; h.raSoat = d.rs[req.maDonVi] || null; return h; }
+    if (req.action === 'qtLuuRaSoat') {
+      var ma = req.maDonVi, list = d.vv[ma] || [], rs = gtCleanRaSoat(list, req.raSoat), cu = d.rs[ma] || {}, k = gtRs(rs.trangThai).khoa;
+      if (k && (d.units[ma] || {}).trangThai !== 'Đã gửi') throw new Error('Đơn vị chưa gửi dữ liệu nên chưa gửi, chốt kết quả rà soát được.');
+      if (rs.trangThai === 'BO_SUNG' && !rs.ghiChu) throw new Error('Ghi nội dung yêu cầu bổ sung, đánh giá lại tại ô Nhận xét, yêu cầu.');
+      var thieu = list.filter(function (v) { return gtLoai(v.loai) && gtLoai(v.loai).cham && !rs.vuViec[v.id]; });
+      if (k && thieu.length) throw new Error('Còn ' + thieu.length + ' vụ việc chưa ghi điểm sau rà soát.');
+      rs.capNhatLuc = now();
+      rs.guiLuc = rs.trangThai === 'DA_GUI' && cu.trangThai !== 'DA_GUI' ? rs.capNhatLuc : (k ? (cu.guiLuc || rs.capNhatLuc) : '');
+      if (cu.yKien) { rs.yKien = cu.yKien; rs.yKienLuc = cu.yKienLuc || ''; }
+      d.rs[ma] = rs; put(d);
+      return { success: true, message: 'Đã lưu kết quả rà soát: ' + gtRs(rs.trangThai).t + '.', maDonVi: ma, raSoat: rs };
+    }
+    return { success: false, message: 'Thao tác không hợp lệ.' };
+  }
+
   function hoSo(d, ma) {
-    var u = unitOf(ma), i = d.units[ma] || {};
-    return { success: true,
+    var u = unitOf(ma), i = d.units[ma] || {}, khoa = d.rs[ma] && gtRs(d.rs[ma].trangThai).khoa;
+    return { success: true, raSoat: rsDonVi(d, ma),
       donVi: { ma: u.ma, ten: u.ten, loai: u.loai, trangThai: i.trangThai || 'Chưa gửi', nopLuc: i.nopLuc || '', dauMoi: i.dauMoi || '', chucVu: i.chucVu || '', dienThoai: i.dienThoai || '' },
-      duocSua: true, lyDoKhoa: '', hanNop: '24/12/2026 23:59', kySoLieu: '15/12/2025 - 14/12/2026', nam: '2026',
+      duocSua: !khoa, lyDoKhoa: khoa ? 'Thanh tra tỉnh đã gửi kết quả rà soát (' + gtRs(d.rs[ma].trangThai).t + '). Đơn vị chỉ xem và xuất biểu được.' : '', hanNop: '24/12/2026 23:59', kySoLieu: '15/12/2025 - 14/12/2026', nam: '2026',
       keKhai: d.kk[ma] || { ketQua: '', nguon: {} }, vuViec: d.vv[ma] || [], files: d.files[ma] || {} };
   }
 
@@ -43,10 +78,18 @@
         if (String(req.maTruyCap).toUpperCase() !== 'DEMO') return { success: false, message: 'Mã truy cập không đúng (thử nghiệm: DEMO).' };
         var r = hoSo(d, req.maDonVi); r.token = 'demo:' + req.maDonVi; return r;
       }
+      if (/^qt/.test(req.action || '')) return qt(d, req);
       var ma = String(req.token || '').replace('demo:', '');
       if (!unitOf(ma)) return { success: false, hetPhien: true, message: 'Phiên làm việc đã hết hạn, vui lòng đăng nhập lại.' };
       if (req.action === 'hoSo') return hoSo(d, ma);
       if (req.action === 'dangXuat') return { success: true };
+      if (req.action === 'yKien') {
+        var rk = d.rs[ma];
+        if (!rk || (rk.trangThai !== 'DA_GUI' && rk.trangThai !== 'Y_KIEN')) throw new Error('Chưa có kết quả rà soát để ghi ý kiến, hoặc kết quả đã chốt.');
+        rk.yKien = String(req.noiDung || '').trim(); rk.yKienLuc = now(); rk.trangThai = 'Y_KIEN'; put(d);
+        var hk = hoSo(d, ma); hk.message = 'Đã gửi ý kiến lúc ' + rk.yKienLuc + '.'; return hk;
+      }
+      if (/^(luu|taiLen|xoaFile)$/.test(req.action) && d.rs[ma] && gtRs(d.rs[ma].trangThai).khoa) throw new Error('Thanh tra tỉnh đã gửi kết quả rà soát, không sửa được dữ liệu.');
       if (req.action === 'luu') {
         var kk = gtCleanKeKhai(req.keKhai), list = gtCleanVuViec(req.vuViec || []);
         if (kk.ketQua === 'KHONG' && !gtKhongPhaiDanhGia(list)) throw new Error('Danh mục có vụ việc phải đánh giá. Chọn lại kết quả rà soát.');

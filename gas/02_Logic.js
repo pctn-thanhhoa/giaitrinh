@@ -41,6 +41,19 @@ var GT_TEP_DON_VI = [
   { k: 'DMKC', t: 'Danh mục tài liệu kiểm chứng (bản đã ký)' }
 ];
 
+/** "15/7/2026" -> Date; không hợp lệ trả về null. */
+function gtNgay(s) {
+  var m = String(s || '').trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  if (!m) return null;
+  var d = new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
+  return d.getDate() === Number(m[1]) && d.getMonth() === Number(m[2]) - 1 && Number(m[3]) >= 2000 && Number(m[3]) <= 2100 ? d : null;
+}
+/** Số nội dung giải trình phải đánh giá theo ngày tiếp nhận: 4 (trước 01/7/2026) hoặc 6; chưa có ngày trả về 0. */
+function gtSoNoiDung(v) {
+  var d = gtNgay(v && v.ngayTiepNhan);
+  return !d ? 0 : d < new Date(2026, 6, 1) ? 4 : 6;
+}
+
 /** Bộ tiêu chí áp dụng cho vụ việc (Mục IV Hướng dẫn của Thanh tra tỉnh). */
 var GT_BO_TIEU_CHI = [
   { k: '968', t: 'Quyết định số 968/QĐ-TTCP', moTa: 'Vụ việc thuộc lĩnh vực thanh tra, tiếp công dân, giải quyết khiếu nại, tố cáo, phòng, chống tham nhũng, tiêu cực' },
@@ -144,6 +157,9 @@ function gtCleanVuViec(list) {
       // Cách chấm điểm: bắt buộc chấm từng tiêu chí trên trang; tổng điểm do hệ thống cộng, không nhận tổng điểm gõ tay.
       var c;
       try {
+        // Ngày tiếp nhận yêu cầu giải trình: trước 01/7/2026 đánh giá theo 04 nội dung, từ 01/7/2026 theo 06 nội dung (mục III Công văn số 3910/TTCP-C.IV)
+        o.ngayTiepNhan = s('ngayTiepNhan', 10);
+        if (!gtNgay(o.ngayTiepNhan)) throw new Error('chưa ghi ngày tiếp nhận yêu cầu giải trình (dạng ngày/tháng/năm, ví dụ 15/07/2026).');
         if (o.boTieuChi === 'KHAC') {
           c = gtCleanChamNhom(r.chamNhom);
           if (c.thieu.length) throw new Error('chưa ghi điểm nhóm tiêu chí ' + c.thieu.join(', ') + '.');
@@ -256,8 +272,109 @@ function gtCleanKeKhai(k) {
   return o;
 }
 
+// ---------------- Rà soát của Thanh tra tỉnh và tổng hợp toàn tỉnh ----------------
+
+/** Trạng thái rà soát hồ sơ của một đơn vị (mục IV.4 Kế hoạch số 481/KH-UBND). khoa: đơn vị không sửa được dữ liệu; hien: đơn vị xem được kết quả. */
+var GT_RS = [
+  { k: '', t: 'Chưa rà soát' },
+  { k: 'BO_SUNG', t: 'Yêu cầu bổ sung, đánh giá lại', hien: true },
+  { k: 'DA_GUI', t: 'Đã gửi kết quả rà soát', hien: true, khoa: true },
+  { k: 'Y_KIEN', t: 'Đơn vị có ý kiến', hien: true, khoa: true },
+  { k: 'CHO_QD', t: 'Chờ Chủ tịch UBND tỉnh quyết định', hien: true, khoa: true },
+  { k: 'CHOT', t: 'Đã chốt kết quả chính thức', hien: true, khoa: true }
+];
+function gtRs(k) { return GT_RS.filter(function (x) { return x.k === (k || ''); })[0] || GT_RS[0]; }
+
+/**
+ * Kiểm tra, chuẩn hóa kết quả rà soát của một đơn vị.
+ * raw: { trangThai, ghiChu, vuViec: { <id vụ việc>: { cham | chamNhom, lyDo } } }.
+ * Chỉ vụ việc loại (2), (4), (7) có điểm sau rà soát; loại (3) dùng kết quả đã có, loại (5) không chấm điểm.
+ * Điểm sau rà soát khác điểm tự chấm thì phải ghi lý do.
+ */
+function gtCleanRaSoat(list, raw) {
+  raw = raw || {};
+  var o = { trangThai: gtRs(raw.trangThai).k, ghiChu: String(raw.ghiChu == null ? '' : raw.ghiChu).trim().slice(0, 4000), vuViec: {} };
+  (list || []).forEach(function (v) {
+    var l = gtLoai(v.loai), r = (raw.vuViec || {})[v.id];
+    if (!l || !l.cham || !r) return;
+    var n = 'Vụ việc ' + (v.maSo || v.ten) + ': ', c, e = { lyDo: String(r.lyDo == null ? '' : r.lyDo).trim().slice(0, 1000) };
+    if (v.boTieuChi === 'KHAC') {
+      if (!r.chamNhom) return;
+      try { c = gtCleanChamNhom(r.chamNhom); } catch (er) { throw new Error(n + er.message); }
+      if (c.thieu.length) throw new Error(n + 'chưa ghi đủ điểm sau rà soát của các nhóm tiêu chí.');
+      e.chamNhom = c.cham;
+    } else {
+      if (!r.cham) return;
+      try { c = gtCleanCham(gtKieuPhieu(v), r.cham); } catch (er) { throw new Error(n + er.message); }
+      if (c.thieu.length) throw new Error(n + 'chưa ghi đủ điểm sau rà soát (' + c.thieu.length + ' tiêu chí).');
+      e.cham = c.cham;
+    }
+    e.diem = c.diem;
+    if (gtNum(v.diem) !== null && Math.abs(c.diem - gtNum(v.diem)) > 0.004 && !e.lyDo) throw new Error(n + 'điểm sau rà soát (' + gtSo2(c.diem) + ') khác điểm tự chấm (' + gtSo2(gtNum(v.diem)) + '), phải ghi lý do điều chỉnh.');
+    o.vuViec[v.id] = e;
+  });
+  return o;
+}
+
+/**
+ * Danh mục vụ việc theo kết quả chính thức: khi hồ sơ đã chốt, điểm của vụ việc là điểm sau rà soát (diemTu giữ điểm tự chấm).
+ * Chưa chốt thì giữ nguyên điểm tự chấm.
+ */
+function gtApRaSoat(list, rs) {
+  if (!rs || rs.trangThai !== 'CHOT') return list || [];
+  return (list || []).map(function (v) {
+    var r = (rs.vuViec || {})[v.id];
+    if (!r || r.diem === undefined) return v;
+    var o = Object.assign({}, v);
+    o.diemTu = v.diem; o.diem = r.diem;
+    if (r.cham) o.cham = r.cham;
+    if (r.chamNhom) o.chamNhom = r.chamNhom;
+    return o;
+  });
+}
+
+function gtXepLoaiTheoTyLe(tl) { return tl === null ? '' : tl > 80 ? 'Thực hiện tốt' : tl >= 50 ? 'Đạt yêu cầu' : 'Không đạt yêu cầu'; }
+
+/**
+ * Số liệu Mẫu số 02 (Công văn số 3910/TTCP-C.IV): xếp loại từng sở, ngành (Phần I), từng xã, phường (Phần II) và UBND tỉnh (Phần III).
+ * units: [{ ma, ten, loai: 'SO'|'XA' }]; vv: { mã đơn vị: danh mục vụ việc (đã áp điểm chính thức) }.
+ * UBND tỉnh: C = Tổng 1 + Tổng 3, D = Tổng 2 + Tổng 4 (tính trên tổng số vụ việc, không lấy trung bình các đơn vị).
+ */
+function gtMau02(units, vv) {
+  var o = { I: [], II: [], tong: { I: { dat: 0, tong: 0 }, II: { dat: 0, tong: 0 } }, chuaCham: 0 };
+  (units || []).forEach(function (u) {
+    var x = gtXepLoai((vv || {})[u.ma] || []), p = u.loai === 'XA' ? 'II' : 'I';
+    o[p].push({ ma: u.ma, ten: u.ten, dat: x.dat, tong: x.tong, tyLe: x.tyLe, xepLoai: x.chuaCham ? '' : x.xepLoai, chuaCham: x.chuaCham });
+    o.tong[p].dat += x.dat; o.tong[p].tong += x.tong; o.chuaCham += x.chuaCham;
+  });
+  var C = o.tong.I.dat + o.tong.II.dat, D = o.tong.I.tong + o.tong.II.tong, tl = gtTyLe(C, D);
+  o.tinh = { dat: C, tong: D, tyLe: tl, xepLoai: o.chuaCham ? '' : gtXepLoaiTheoTyLe(tl) };
+  return o;
+}
+
+/** Cảnh báo hồ sơ của một đơn vị để Thanh tra tỉnh đôn đốc, rà soát. files: { mã số: [{ loaiTep }] }. */
+function gtCanhBao(keKhai, list, files, trangThai) {
+  var cb = [], m = gtMau03(list || []);
+  keKhai = keKhai || {}; files = files || {};
+  if (trangThai !== 'Đã gửi') { if ((list || []).length || keKhai.ketQua) cb.push('Đang nhập, chưa gửi'); return cb; }
+  if (m.chuaCham) cb.push(m.chuaCham + ' vụ việc chưa có điểm');
+  var thieuPhieu = 0, thieuTl = 0;
+  (list || []).forEach(function (v) {
+    var l = gtLoai(v.loai), fs = files[v.maSo] || [];
+    if (!l) return;
+    if (l.cham && !fs.some(function (f) { return f.loaiTep === 'PHIEU'; })) thieuPhieu++;
+    if ((l.cham || l.daCo) && !fs.some(function (f) { return f.loaiTep !== 'PHIEU'; })) thieuTl++;
+  });
+  if (thieuPhieu) cb.push(thieuPhieu + ' vụ việc thiếu phiếu chấm điểm đã ký');
+  if (thieuTl) cb.push(thieuTl + ' vụ việc chưa có tài liệu kiểm chứng');
+  var dv = files.DON_VI || [];
+  if (!dv.some(function (f) { return f.loaiTep === 'BAOCAO'; })) cb.push('Thiếu báo cáo đã ký');
+  return cb;
+}
+
 if (typeof module !== 'undefined') {
   module.exports = {
+    gtNgay: gtNgay, gtSoNoiDung: gtSoNoiDung, GT_RS: GT_RS, gtRs: gtRs, gtCleanRaSoat: gtCleanRaSoat, gtApRaSoat: gtApRaSoat, gtXepLoaiTheoTyLe: gtXepLoaiTheoTyLe, gtMau02: gtMau02, gtCanhBao: gtCanhBao,
     GT_NAM: GT_NAM, GT_FILE_MB: GT_FILE_MB, GT_LOAI: GT_LOAI, GT_NGUON: GT_NGUON, GT_TEP_VU_VIEC: GT_TEP_VU_VIEC, GT_TEP_NHAN: GT_TEP_NHAN, GT_TEP_DON_VI: GT_TEP_DON_VI,
     GT_MAU03_DONG: GT_MAU03_DONG, GT_BO_TIEU_CHI: GT_BO_TIEU_CHI, gtLoai: gtLoai, gtNum: gtNum, gtMaSo: gtMaSo, gtTenTep: gtTenTep, gtSttTep: gtSttTep, gtKhongDau: gtKhongDau,
     gtKetQua: gtKetQua, gtCleanVuViec: gtCleanVuViec, gtMau03: gtMau03, gtTyLe: gtTyLe, gtXepLoai: gtXepLoai, gtXepLoaiCaNhan: gtXepLoaiCaNhan,

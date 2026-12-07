@@ -4,8 +4,9 @@
   'use strict';
   var DEMO = /[?&]demo=1/.test(location.search);
   var MAU = (location.search.match(/[?&]mau=(CO|KHONG)(?![A-Za-z])/) || [])[1] || '';   // xem đơn vị mẫu tham khảo
+  var QT = MAU ? '' : (location.search.match(/[?&]qt=([A-Za-z0-9]{2,12})(?![A-Za-z0-9])/) || [])[1] || '';   // Thanh tra tỉnh xem hồ sơ đơn vị (chỉ xem)
   var URL_API = (window.GT_CONFIG || {}).WEB_APP_URL || '';
-  var TK = 'gt2026_tk';
+  var TK = QT ? 'gt2026_qt' : 'gt2026_tk';
   var hs = null;      // hồ sơ máy chủ trả về
   var st = null;      // bản đang sửa: { thongTin, keKhai, vuViec }
   var dirty = false, busy = false;
@@ -17,7 +18,7 @@
   function msg(t, kind) {
     $('#msg').innerHTML = t ? '<span class="badge ' + ({ ok: 'ok', err: 'err', warn: 'warn' }[kind] || 'blue') + '" style="white-space:normal">' + esc(t) + '</span>' : '';
   }
-  function veTrangChu() { if (!MAU) sessionStorage.removeItem(TK); location.href = 'index.html' + (DEMO ? '?demo=1' : ''); }
+  function veTrangChu() { if (!MAU) sessionStorage.removeItem(TK); location.href = (QT ? 'quantri.html' : 'index.html') + (DEMO ? '?demo=1' : ''); }
 
   function api(action, payload) {
     var body = Object.assign({ action: action, token: sessionStorage.getItem(TK) }, payload || {});
@@ -40,6 +41,29 @@
     render();
   }
 
+  /** Kết quả rà soát của Thanh tra tỉnh (đơn vị xem sau khi Thanh tra tỉnh gửi) và ô ghi ý kiến trong 03 ngày làm việc. */
+  function raSoatHtml() {
+    var rs = hs.raSoat;
+    if (!rs || !gtRs(rs.trangThai).hien) return '';
+    var h = '<div class="card ra-soat"><h2>Kết quả rà soát, kiểm tra của Thanh tra tỉnh</h2><p><span class="badge ' + (rs.trangThai === 'CHOT' ? 'ok' : 'warn') + '">' + esc(gtRs(rs.trangThai).t) + '</span>' +
+      (rs.guiLuc ? ' <span class="muted">Gửi kết quả lúc ' + esc(rs.guiLuc) + '</span>' : '') + '</p>';
+    if (rs.ghiChu) h += '<p><b>' + (rs.trangThai === 'BO_SUNG' ? 'Nội dung yêu cầu bổ sung, đánh giá lại' : 'Nhận xét') + ':</b></p><p style="white-space:pre-wrap">' + esc(rs.ghiChu) + '</p>';
+    var ds = (hs.vuViec || []).filter(function (v) { return (rs.vuViec || {})[v.id]; });
+    if (ds.length) h += '<table class="tc"><tr><th style="text-align:left">Vụ việc</th><th>Điểm tự chấm</th><th>Điểm sau rà soát</th><th>Kết quả</th><th style="text-align:left;white-space:normal">Lý do điều chỉnh</th></tr>' + ds.map(function (v) {
+      var r = rs.vuViec[v.id], khac = gtNum(v.diem) !== null && Math.abs(r.diem - gtNum(v.diem)) > 0.004;
+      return '<tr><td>' + esc(v.maSo) + ' - ' + esc(v.ten) + '</td><td class="so">' + gtSo2(gtNum(v.diem)) + '</td><td class="so"' + (khac ? ' style="font-weight:700;color:#b91c1c"' : '') + '>' + gtSo2(r.diem) + '</td><td class="so">' +
+        (r.diem >= 50 ? 'Đạt' : 'Không đạt') + '</td><td>' + esc(r.lyDo || '') + '</td></tr>';
+    }).join('') + '</table>';
+    if (rs.trangThai === 'BO_SUNG') h += '<p class="muted">Đơn vị bổ sung tài liệu, sửa dữ liệu theo yêu cầu rồi bấm "Gửi dữ liệu".</p>';
+    if (rs.trangThai === 'DA_GUI' || rs.trangThai === 'Y_KIEN') {
+      h += '<p class="muted">Trường hợp có ý kiến về điểm sau rà soát, đơn vị ghi ý kiến trong thời hạn 03 ngày làm việc kể từ ngày nhận kết quả rà soát. Không có ý kiến thì điểm sau rà soát là điểm tự đánh giá chính thức.</p>';
+      if (QT || MAU) h += rs.yKien ? '<p><b>Ý kiến của đơn vị' + (rs.yKienLuc ? ' (' + esc(rs.yKienLuc) + ')' : '') + ':</b></p><p style="white-space:pre-wrap">' + esc(rs.yKien) + '</p>' : '';
+      else h += '<label>Ý kiến của đơn vị' + (rs.yKienLuc ? ' (đã gửi lúc ' + esc(rs.yKienLuc) + ')' : '') + '</label><textarea id="txtYKien" maxlength="4000" rows="3">' + esc(rs.yKien || '') + '</textarea>' +
+        '<div class="tools" style="margin-top:6px"><button class="btn nho" type="button" data-ykien="1">Gửi ý kiến</button></div>';
+    } else if (rs.yKien) h += '<p><b>Ý kiến của đơn vị:</b></p><p style="white-space:pre-wrap">' + esc(rs.yKien) + '</p>';
+    return h + '</div>';
+  }
+
   /** Hồ sơ theo bản đang sửa (dùng để xuất Word và tính Mẫu số 03). */
   function banNhap() { return { donVi: hs.donVi, keKhai: st.keKhai, vuViec: st.vuViec, files: hs.files || {} }; }
   function dis() { return hs.duocSua ? '' : ' disabled'; }
@@ -54,6 +78,7 @@
     var tt = hs.donVi.trangThai, k = st.keKhai;
     var h = '';
     if (!hs.duocSua) h += '<div class="alert warn">' + esc(hs.lyDoKhoa) + '</div>';
+    h += raSoatHtml();
     h += '<div class="card"><div class="tools"><span class="badge ' + (tt === 'Đã gửi' ? 'ok' : tt === 'Đang nhập' ? 'warn' : '') + '">' + esc(tt) + (hs.donVi.nopLuc ? ' lúc ' + esc(hs.donVi.nopLuc) : '') + '</span>' +
       '<span class="muted">Thời kỳ số liệu: ' + esc(hs.kySoLieu) + '. Hạn gửi: ' + esc(hs.hanNop) + '. Trước hạn, đơn vị sửa và gửi lại bao nhiêu lần cũng được.</span></div>' +
       '</div>';
@@ -179,6 +204,9 @@
           'Ví dụ: Quyết định số 2403/QĐ-BTP ngày 01/11/2026 của Bộ trưởng Bộ Tư pháp; bộ, ngành chưa ban hành thì ghi: Khung tiêu chí tại Thông tư số 02/2026/TT-TTCP') : '');
     }
     if (l && l.daCo) b += inp('diem', 'Điểm theo kết quả đánh giá đã có', 6, false, false, 'Ví dụ: 71,5');
+    if (l && l.cham) b += inp('ngayTiepNhan', 'Ngày tiếp nhận yêu cầu giải trình', 10, true, false, 'Ví dụ: 15/07/2026') +
+      (gtSoNoiDung(v) ? '<div class="rong muted">Yêu cầu tiếp nhận ' + (gtSoNoiDung(v) === 4 ? 'trước ngày 01/7/2026: đánh giá theo 04 nội dung giải trình (Điều 3 Nghị định số 59/2019/NĐ-CP).' :
+        'từ ngày 01/7/2026: đánh giá theo 06 nội dung giải trình (Nghị định số 184/2026/NĐ-CP).') + '</div>' : '');
     if (l && l.cham && v.boTieuChi === '968') b += inp('nguoiYeuCau', 'Cơ quan, tổ chức, cá nhân yêu cầu giải trình', 300, true) +
       inp('thoiGianGT', 'Thời gian thực hiện việc giải trình (tháng, năm)', 60, true, false, 'Ví dụ: 08/2026') +
       '<div><label>Hình thức giải trình <span class="req">*</span></label><select data-vv="hinhThuc"' + d + '><option value="">-- Chọn --</option>' +
@@ -441,6 +469,13 @@
       return;
     }
     if (t.dataset.tailen) { taiLenCho(t.dataset.tailen, t); return; }
+    if (t.dataset.ykien) {
+      var nd = ($('#txtYKien') || {}).value || '';
+      if (!nd.trim()) { msg('Ghi nội dung ý kiến.', 'warn'); return; }
+      t.disabled = true;
+      api('yKien', { noiDung: nd }).then(function (r) { hs.raSoat = r.raSoat; render(); msg(r.message, 'ok'); }).catch(function (er) { msg(er.message, 'err'); t.disabled = false; });
+      return;
+    }
     if (t.dataset.bochon) { CHO[t.dataset.bochon] = []; veCho(t.dataset.bochon); return; }
     if (t.dataset.xuatphieu || t.dataset.xuattt02) {
       try {
@@ -553,8 +588,23 @@
     document.head.appendChild(s);
   }
 
+  /** Thanh tra tỉnh mở hồ sơ một đơn vị từ trang rà soát: cùng giao diện đơn vị thấy, chỉ xem. */
+  function startQt() {
+    document.body.insertAdjacentHTML('afterbegin', '<div class="mau-flag">CHẾ ĐỘ XEM CỦA THANH TRA TỈNH - chỉ xem, không sửa dữ liệu của đơn vị</div>');
+    var app = $('#app');
+    app.addEventListener('input', onInput);
+    app.addEventListener('change', onChange);
+    app.addEventListener('click', onClick);
+    $('#btnGui').classList.add('hidden');
+    $('#btnThoat').textContent = 'Đóng';
+    $('#btnThoat').addEventListener('click', function () { window.close(); location.href = 'quantri.html' + (DEMO ? '?demo=1' : ''); });
+    if (!sessionStorage.getItem(TK)) { location.href = 'quantri.html' + (DEMO ? '?demo=1' : ''); return; }
+    api('qtHoSo', { maDonVi: QT }).then(nhan).catch(function (er) { app.innerHTML = '<div class="alert err">' + esc(er.message) + '</div>'; });
+  }
+
   function start() {
     if (MAU) { startMau(); return; }
+    if (QT) { if (DEMO) document.body.insertAdjacentHTML('afterbegin', '<div class="demo-flag">CHẾ ĐỘ THỬ NGHIỆM</div>'); startQt(); return; }
     if (DEMO) document.body.insertAdjacentHTML('afterbegin', '<div class="demo-flag">CHẾ ĐỘ THỬ NGHIỆM - dữ liệu chỉ lưu trên trình duyệt này, không gửi về máy chủ</div>');
     if (!sessionStorage.getItem(TK)) { veTrangChu(); return; }
     var app = $('#app');
