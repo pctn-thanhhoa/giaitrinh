@@ -14,6 +14,12 @@
   /** Biểu mẫu trống trong bộ Hướng dẫn của Thanh tra tỉnh (thư mục web/bieu-mau). */
   var BIEU_MAU = [['Mau_TT-01.docx', 'Mẫu TT-01'], ['Mau_TT-02.docx', 'Mẫu TT-02'], ['Mau_TT-03.docx', 'Mẫu TT-03'], ['Mau_so_05.docx', 'Mẫu số 05'],
     ['Mau_so_06.docx', 'Mẫu số 06'], ['Mau_so_07.docx', 'Mẫu số 07']];
+  /** Liên kết xem đơn vị mẫu tham khảo (mở thẻ mới để không mất dữ liệu đang nhập); không hiện khi đang xem trang mẫu. */
+  function lkMau(m) {
+    if (MAU) return '';
+    return '<a class="mau-lk" href="nop.html?mau=' + m + '" target="_blank" rel="noopener" title="Mở trong thẻ mới">' +
+      (m === 'CO' ? 'Mẫu đơn vị có yêu cầu giải trình' : 'Mẫu đơn vị không có yêu cầu giải trình') + '</a>';
+  }
   /** Nút tải biểu mẫu trống (Word) theo tên mẫu, ví dụ 'Mẫu số 05'. */
   function nutMau(ten) {
     var x = BIEU_MAU.filter(function (m) { return m[1] === ten; })[0];
@@ -105,9 +111,9 @@
       GT_NGUON.map(function (n) { return '<label><input type="checkbox" data-nguon="' + n.k + '"' + (k.nguon[n.k] ? ' checked' : '') + dis() + '> ' + esc(n.t) + '</label>'; }).join('') + '</div>' +
       '<div class="chon">' +
       '<label class="' + (k.ketQua === 'KHONG' ? 'on' : '') + '"><input type="radio" name="kq" value="KHONG"' + (k.ketQua === 'KHONG' ? ' checked' : '') + dis() + '><span><b>Không có vụ việc phải đánh giá</b><br>' +
-      '<span class="muted">Không phát sinh vụ việc, yêu cầu giải trình; hoặc chỉ có vụ việc thuộc các loại sau:' + dsLoai([1, 6]) + '</span></span></label>' +
+      '<span class="muted">Không phát sinh vụ việc, yêu cầu giải trình; hoặc chỉ có vụ việc thuộc các loại sau:' + dsLoai([1, 6]) + '</span>' + lkMau('KHONG') + '</span></label>' +
       '<label class="' + (k.ketQua === 'CO' ? 'on' : '') + '"><input type="radio" name="kq" value="CO"' + (k.ketQua === 'CO' ? ' checked' : '') + dis() + '><span><b>Có vụ việc phải đánh giá</b><br>' +
-      '<span class="muted">Có ít nhất một vụ việc thuộc các loại sau:' + dsLoai([2, 3, 4, 5, 7]) + '</span></span></label></div>' +
+      '<span class="muted">Có ít nhất một vụ việc thuộc các loại sau:' + dsLoai([2, 3, 4, 5, 7]) + '</span>' + lkMau('CO') + '</span></label></div>' +
       '<div id="huongDanKq"></div></div>';
 
     h += '<div class="card"><h2>3. Danh mục vụ việc, yêu cầu giải trình (Mẫu số 04)</h2><div id="dmHd"></div>' +
