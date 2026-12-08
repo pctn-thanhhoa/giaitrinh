@@ -14,6 +14,15 @@
   /** Biểu mẫu trống trong bộ Hướng dẫn của Thanh tra tỉnh (thư mục web/bieu-mau). */
   var BIEU_MAU = [['Mau_TT-01.docx', 'Mẫu TT-01'], ['Mau_TT-02.docx', 'Mẫu TT-02'], ['Mau_TT-03.docx', 'Mẫu TT-03'], ['Mau_so_05.docx', 'Mẫu số 05'],
     ['Mau_so_06.docx', 'Mẫu số 06'], ['Mau_so_07.docx', 'Mẫu số 07']];
+  /** Văn bản căn cứ (bản PDF trên Google Drive của Thanh tra tỉnh), mở thẻ mới. */
+  var VAN_BAN = {
+    '968': ['Quyết định số 968/QĐ-TTCP', 'https://drive.google.com/file/d/1WWSnEPo8ObT2bOvoliUGh9_37G32GNQ2/view'],
+    '3910': ['Công văn số 3910/TTCP-C.IV', 'https://drive.google.com/file/d/1tgvJbCDf8OeWQvwuJLfOa02LsmAq2evS/view']
+  };
+  function lkVb(k) {
+    var v = VAN_BAN[k];
+    return '<a class="lk-vb" href="' + v[1] + '" target="_blank" rel="noopener" title="Xem văn bản (mở thẻ mới)">' + v[0] + '</a>';
+  }
   /** Liên kết xem đơn vị mẫu tham khảo (mở thẻ mới để không mất dữ liệu đang nhập); không hiện khi đang xem trang mẫu. */
   function lkMau(m) {
     if (MAU) return '';
@@ -120,15 +129,15 @@
       '<div class="nhom2">I. Vụ việc cơ quan, tổ chức, đơn vị phải giải trình</div><div id="dsI"></div>' +
       (hs.duocSua ? '<button class="btn vien nho" type="button" data-them="I">+ Thêm vụ việc của cơ quan, đơn vị</button>' : '') +
       hdMau('Biểu mẫu cho vụ việc của cơ quan, đơn vị', [
-        ['Mỗi vụ việc loại (2), (4), (7) lập 01 <b>phiếu chấm điểm</b>: <b>Mẫu TT-03</b> (Quyết định số 968/QĐ-TTCP) nếu áp dụng Bộ tiêu chí tại Quyết định số 968/QĐ-TTCP; <b>Mẫu số 07</b> (Công văn số 3910/TTCP-C.IV) nếu áp dụng Bộ tiêu chí khác. ' +
+        ['Mỗi vụ việc loại (2), (4), (7) lập 01 <b>phiếu chấm điểm</b>: <b>Mẫu TT-03</b> (' + lkVb('968') + ') nếu áp dụng Bộ tiêu chí tại Quyết định số 968/QĐ-TTCP; <b>Mẫu số 07</b> (' + lkVb('3910') + ') nếu áp dụng Bộ tiêu chí khác. ' +
           'Cách làm: chấm điểm ngay trong vụ việc → bấm "Tải phiếu chấm điểm (Word) để ký" (phiếu đã điền sẵn điểm) → ký → lưu PDF → tải lên tại chính vụ việc đó, loại tệp "Phiếu chấm điểm". ' +
           'Mẫu trống dưới đây chỉ dùng khi đơn vị muốn tự lập phiếu.', ['Mẫu TT-03', 'Mẫu số 07']]]) +
       '<div class="nhom2">II. Vụ việc của cá nhân</div><div id="dsII"></div>' +
       (hs.duocSua ? '<button class="btn vien nho" type="button" data-them="II">+ Thêm vụ việc của cá nhân</button>' : '') +
       hdMau('Biểu mẫu cho vụ việc của cá nhân', [
-        ['Mỗi vụ việc loại (2), (4), (7) lập 01 <b>phiếu chấm điểm</b>: <b>Mẫu TT-01</b> (Quyết định số 968/QĐ-TTCP) nếu áp dụng Bộ tiêu chí tại Quyết định số 968/QĐ-TTCP; <b>Mẫu số 06</b> (Công văn số 3910/TTCP-C.IV) nếu áp dụng Bộ tiêu chí khác. ' +
+        ['Mỗi vụ việc loại (2), (4), (7) lập 01 <b>phiếu chấm điểm</b>: <b>Mẫu TT-01</b> (' + lkVb('968') + ') nếu áp dụng Bộ tiêu chí tại Quyết định số 968/QĐ-TTCP; <b>Mẫu số 06</b> (' + lkVb('3910') + ') nếu áp dụng Bộ tiêu chí khác. ' +
           'Cách làm như vụ việc của cơ quan, đơn vị: chấm điểm trong vụ việc → tải phiếu đã điền sẵn → ký → tải PDF lên tại vụ việc.', ['Mẫu TT-01', 'Mẫu số 06']],
-        ['Mỗi cá nhân có vụ việc lập 01 <b>báo cáo tổng hợp của cá nhân</b>: <b>Mẫu TT-02</b> (Quyết định số 968/QĐ-TTCP) nếu áp dụng Bộ tiêu chí tại Quyết định số 968/QĐ-TTCP; <b>Mẫu số 05</b> (Công văn số 3910/TTCP-C.IV) nếu áp dụng Bộ tiêu chí khác. ' +
+        ['Mỗi cá nhân có vụ việc lập 01 <b>báo cáo tổng hợp của cá nhân</b>: <b>Mẫu TT-02</b> (' + lkVb('968') + ') nếu áp dụng Bộ tiêu chí tại Quyết định số 968/QĐ-TTCP; <b>Mẫu số 05</b> (' + lkVb('3910') + ') nếu áp dụng Bộ tiêu chí khác. ' +
           'Hệ thống lập sẵn Mẫu TT-02 từ dữ liệu đã nhập (nút tên từng cá nhân tại mục 6). Cá nhân ký, lưu PDF, tải lên tại mục 7, loại "Báo cáo tổng hợp của cá nhân".', ['Mẫu TT-02', 'Mẫu số 05']]]) + '</div>';
 
     h += '<div class="card"><h2 id="m03Td">4. Biểu tổng hợp số liệu (Mẫu số 03)</h2><p class="muted">Hệ thống tự tính từ Danh mục vụ việc; đơn vị không nhập. Cột "Số liệu" là số vụ việc, không phải điểm.</p><div id="m03"></div></div>';
