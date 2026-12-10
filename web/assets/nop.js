@@ -125,6 +125,7 @@
       '<span class="muted">Không phát sinh vụ việc, yêu cầu giải trình; hoặc chỉ có vụ việc thuộc các loại sau:' + dsLoai([1, 6]) + '</span>' + lkMau('KHONG') + '</span></label>' +
       '<label class="' + (k.ketQua === 'CO' ? 'on' : '') + '"><input type="radio" name="kq" value="CO"' + (k.ketQua === 'CO' ? ' checked' : '') + dis() + '><span><b>Có vụ việc phải đánh giá</b><br>' +
       '<span class="muted">Có ít nhất một vụ việc thuộc các loại sau:' + dsLoai([2, 3, 4, 5, 7]) + '</span>' + lkMau('CO') + '</span></label></div>' +
+      (laVpub() ? '<p class="muted" style="margin:6px 0 0">Lựa chọn này tính chung cho vụ việc của Văn phòng UBND tỉnh và vụ việc của UBND tỉnh, Chủ tịch UBND tỉnh (nhóm III mục 3).</p>' : '') +
       '<div id="huongDanKq"></div></div>';
 
     h += '<div class="card"><h2>3. Danh mục vụ việc, yêu cầu giải trình (Mẫu số 04)</h2><div id="dmHd"></div>' +
@@ -143,7 +144,7 @@
           'Hệ thống lập sẵn Mẫu TT-02 từ dữ liệu đã nhập (nút tên từng cá nhân tại mục 6). Cá nhân ký, lưu PDF, tải lên tại mục 7, loại "Báo cáo tổng hợp của cá nhân".', ['Mẫu TT-02', 'Mẫu số 05']]]) +
       (laVpub() ? '<div class="nhom2">III. Vụ việc UBND tỉnh, Chủ tịch UBND tỉnh là chủ thể được yêu cầu giải trình (Văn phòng UBND tỉnh thống kê, đánh giá)</div>' +
         '<p class="muted">Vụ việc của UBND tỉnh chấm theo phiếu của cơ quan (Mẫu TT-03 hoặc Mẫu số 07); vụ việc của Chủ tịch UBND tỉnh chấm theo phiếu của cá nhân (Mẫu TT-01 hoặc Mẫu số 06), có báo cáo Mẫu TT-02. ' +
-        'Phiếu chấm điểm, báo cáo xuất từ trang có ô xác nhận của Văn phòng UBND tỉnh. Kết quả được tổng hợp chung vào Mẫu số 03, xếp loại của Văn phòng UBND tỉnh.</p><div id="dsIII"></div>' +
+        'Phiếu chấm điểm, báo cáo xuất từ trang có ô xác nhận của Văn phòng UBND tỉnh. Kết quả được tổng hợp chung vào Mẫu số 03, xếp loại của Văn phòng UBND tỉnh.</p><div id="hdIII"></div><div id="dsIII"></div>' +
         (hs.duocSua ? '<button class="btn vien nho" type="button" data-them="UBT_I">+ Thêm vụ việc của UBND tỉnh</button> <button class="btn vien nho" type="button" data-them="UBT_II">+ Thêm vụ việc của Chủ tịch UBND tỉnh</button>' : '') : '') + '</div>';
 
     h += '<div class="card"><h2 id="m03Td">4. Biểu tổng hợp số liệu (Mẫu số 03)</h2><p class="muted">Hệ thống tự tính từ Danh mục vụ việc; đơn vị không nhập. Cột "Số liệu" là số vụ việc, không phải điểm.</p><div id="m03"></div></div>';
@@ -171,7 +172,9 @@
     var k = st.keKhai, ds = st.vuViec, m = gtMau03(ds), x = gtXepLoai(ds), khong = k.ketQua === 'KHONG', khongDg = gtKhongPhaiDanhGia(ds);
     $('#huongDanKq').innerHTML = khong ?
       '<div class="nhan-manh">Đơn vị không có vụ việc phải đánh giá thực hiện 03 việc:<ol>' +
-      '<li>Ghi thông tin đầu mối (mục 1), đánh dấu nguồn đã rà soát (mục 2). Nếu có vụ việc loại (1) hoặc (6) thì thống kê tại mục 3 và ghi rõ lý do; nếu không phát sinh thì để trống mục 3.</li>' +
+      '<li>Ghi thông tin đầu mối (mục 1), đánh dấu nguồn đã rà soát (mục 2). ' + (laVpub() ?
+        'Nếu có vụ việc loại (1) hoặc (6), kể cả vụ việc của UBND tỉnh, Chủ tịch UBND tỉnh, thì thống kê tại mục 3 (nhóm I, II hoặc III) và ghi rõ lý do; nếu không phát sinh thì để trống mục 3.</li>' :
+        'Nếu có vụ việc loại (1) hoặc (6) thì thống kê tại mục 3 và ghi rõ lý do; nếu không phát sinh thì để trống mục 3.</li>') +
       '<li>Bấm "Gửi dữ liệu".</li>' +
       '<li>Tại mục 6 tải Báo cáo, Mẫu số 03, Mẫu số 04 do hệ thống lập sẵn; trình Thủ trưởng ký số; tải bản đã ký lên mục 7 và gửi qua hệ thống quản lý văn bản về Thanh tra tỉnh trước ngày 25/12/2026.</li></ol>' +
       'Không phải chấm điểm, không xếp loại, không lập phiếu chấm điểm, không gửi tài liệu kiểm chứng.</div>' :
@@ -182,6 +185,8 @@
         '<li>Tại mục 6 tải Báo cáo, Mẫu số 03, Mẫu số 04, báo cáo của cá nhân (Mẫu TT-02), Danh mục tài liệu kiểm chứng do hệ thống lập; ký số và tải lên mục 7.</li></ol></div>' : '';
     $('#dmHd').innerHTML = (khong && !khongDg ? '<div class="alert err">Danh mục có vụ việc loại (2), (3), (4), (5) hoặc (7) nên đơn vị thuộc trường hợp "Có vụ việc phải đánh giá". Chọn lại tại mục 2.</div>' : '') +
       '<p class="muted">Thống kê mọi vụ việc, yêu cầu giải trình đã rà soát, kể cả loại (1) và (6). Mã số vụ việc do hệ thống cấp khi gửi dữ liệu và không thay đổi.</p>';
+    if ($('#hdIII')) $('#hdIII').innerHTML = khong && !gtKhongPhaiDanhGia(ds.filter(function (v) { return v.ubt; })) ?
+      '<div class="alert err">Nhóm III có vụ việc loại (2), (3), (4), (5) hoặc (7) nên Văn phòng UBND tỉnh thuộc trường hợp "Có vụ việc phải đánh giá". Chọn lại tại mục 2.</div>' : '';
     var rows = GT_MAU03_DONG.map(function (d) {
       return '<tr class="' + (d[0].length <= 1 ? 'c1' : '') + '"><td>' + d[0] + '</td><td>' + esc(d[1]) + '</td><td class="so">' + m[d[0]] + '</td></tr>';
     }).join('');
