@@ -288,6 +288,8 @@
     return D.tc([D.p(r, { jc: 'center' })], 0);
   }
   var NGAY_KY = '……, ngày … tháng … năm …';
+  /** Vụ việc của UBND tỉnh, Chủ tịch UBND tỉnh (nhóm III, mã VPUB): Văn phòng UBND tỉnh xác nhận phiếu, báo cáo. */
+  var XN_VPUB = 'Xác nhận của Văn phòng UBND tỉnh';
 
   /**
    * Phiếu chấm điểm một vụ việc, điền sẵn theo dữ liệu trên trang.
@@ -346,8 +348,8 @@
       D.p('2. Tài liệu, số liệu phục vụ đánh giá phải thuộc vụ việc, yêu cầu giải trình được đánh giá, bảo đảm đầy đủ, chính xác và có thể kiểm chứng.', { sz: 24, jc: 'both' }) +
       D.p(R[3] + '. Kết quả tự đánh giá: ' + (gtKetQua(v) ? '"' + gtKetQua(v) + '"' : '……………… ("Đạt" hay "Không đạt")'), { b: true, before: 160, after: 80 });
     if (caNhan) b += D.than('Tôi xin cam đoan việc chấm điểm, thông tin, số liệu, tài liệu kiểm chứng là hoàn toàn chính xác và chịu trách nhiệm trước pháp luật về kết quả tự chấm điểm, thông tin, số liệu, tài liệu kiểm chứng./.') +
-      D.tbl([50, 50], [D.tr([D.tc('', 0), oKy(D, ky.ngay || NGAY_KY, 'Người tự đánh giá', ky.nguoi1)])], false);
-    else b += D.tbl([50, 50], [D.tr([oKy(D, '', 'Thủ trưởng cơ quan, tổ chức, đơn vị tự đánh giá', ky.nguoi1),
+      D.tbl([50, 50], [D.tr([v.ubt ? oKy(D, '', XN_VPUB) : D.tc('', 0), oKy(D, ky.ngay || NGAY_KY, 'Người tự đánh giá', ky.nguoi1)])], false);
+    else b += D.tbl([50, 50], [D.tr([oKy(D, '', v.ubt ? XN_VPUB : 'Thủ trưởng cơ quan, tổ chức, đơn vị tự đánh giá', ky.nguoi1),
       oKy(D, ky.ngay || NGAY_KY, 'Người được giao tham mưu đánh giá', ky.nguoi2)])], false);
     // Phần dành cho cơ quan, đơn vị rà soát và người có thẩm quyền (để trống)
     var doiTuong = caNhan ? 'cá nhân' : 'cơ quan, tổ chức, đơn vị';
@@ -377,7 +379,7 @@
     var dau = function (ts) { return D.tr(ts.map(function (t) { return o(t, { jc: 'center', b: true, v: 'center' }); }), true); };
     var b = D.p('Mẫu TT-02', { jc: 'right', b: true }) + D.p(KEM968, { jc: 'right', i: true, sz: 24 }) +
       D.tbl([40, 60], [D.tr([
-        D.tc([D.p([{ t: coQuan(hs).toUpperCase(), b: true }], { jc: 'center', sz: 26 }), D.p('Số văn bản: ……', { jc: 'center', sz: 26, before: 120 })], 0),
+        D.tc([D.p([{ t: (ds[0].ubt ? TINH : coQuan(hs)).toUpperCase(), b: true }], { jc: 'center', sz: 26 }), D.p('Số văn bản: ……', { jc: 'center', sz: 26, before: 120 })], 0),
         D.tc([D.p([{ t: 'CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM', b: true, sz: 26 }, { t: '\nĐộc lập - Tự do - Hạnh phúc', b: true }], { jc: 'center' }),
           D.p(ky.ngay || NGAY_KY, { jc: 'center', i: true, before: 120 })], 0)])], false) +
       D.p('BÁO CÁO', { jc: 'center', b: true, before: 240 }) +
@@ -406,7 +408,7 @@
     b += D.tbl([6, 15, 35, 13, 14, 17], rows, true) + D.than('IV. Kết quả tự xếp loại đánh giá đối với cá nhân', { b: true, before: 160, keep: true }) + bangXl(true) +
       D.than('Kèm theo Báo cáo này là Phiếu chấm điểm của từng vụ việc, yêu cầu giải trình. Tôi xin cam đoan thông tin, số liệu, tài liệu kiểm chứng là hoàn toàn chính xác và chịu trách nhiệm trước pháp luật về kết quả tự đánh giá, thông tin, số liệu, tài liệu kiểm chứng./.', { before: 120 }) +
       D.tbl([50, 50], [D.tr([D.tc('', 0), oKy(D, ky.ngay || NGAY_KY, 'Người báo cáo', ky.nguoi1)])], false) +
-      D.p('V. XÁC NHẬN CỦA NGƯỜI ĐỨNG ĐẦU ĐƠN VỊ QUẢN LÝ TRỰC TIẾP', { b: true, before: 160 }) +
+      D.p(ds[0].ubt ? 'V. XÁC NHẬN CỦA VĂN PHÒNG UBND TỈNH' : 'V. XÁC NHẬN CỦA NGƯỜI ĐỨNG ĐẦU ĐƠN VỊ QUẢN LÝ TRỰC TIẾP', { b: true, before: 160 }) +
       D.tbl([50, 50], [D.tr([D.tc([D.p(ky.nguoi2 ? [{ t: '(Đã ký)', i: true }, { t: '\n\n' + ky.nguoi2, b: true }] :
         [{ t: '(Ký, ghi rõ họ tên, chức vụ, đơn vị)', i: true, sz: 24 }, { t: '\n\n\n' }], { jc: 'center' })], 0), D.tc('', 0)])], false) +
       D.p('VI. KẾT QUẢ RÀ SOÁT, KIỂM TRA CỦA CƠ QUAN, ĐƠN VỊ ĐẦU MỐI ĐƯỢC PHÂN CÔNG', { b: true, before: 160, after: 80 }) +

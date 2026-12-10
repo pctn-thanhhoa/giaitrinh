@@ -121,6 +121,9 @@ function gtKetQua(v) {
  *   nguoiYeuCau, thoiGianGT, hinhThuc, cham: {mã tiêu chí: điểm} (Bộ tiêu chí 968), chamNhom: {A..E: điểm} (Bộ tiêu chí của bộ, ngành) }
  * Dùng các hàm của gas/03_TieuChi.js.
  */
+/** Mã đơn vị được thống kê vụ việc của UBND tỉnh, Chủ tịch UBND tỉnh (nhóm III mục 3 trang nộp). */
+var GT_MA_VPUB = 'VPUB';
+
 function gtCleanVuViec(list) {
   if (!Array.isArray(list)) throw new Error('Danh mục vụ việc không hợp lệ.');
   if (list.length > 300) throw new Error('Danh mục vượt quá 300 vụ việc. Liên hệ Thanh tra tỉnh.');
@@ -136,6 +139,8 @@ function gtCleanVuViec(list) {
     if (!o.ten) throw new Error(n + 'chưa ghi tên vụ việc, yêu cầu giải trình.');
     if (!o.chuThe) throw new Error(n + (o.phan === 'II' ? 'chưa ghi họ tên, chức vụ cá nhân được yêu cầu giải trình.' : 'chưa ghi tên cơ quan, đơn vị được yêu cầu giải trình.'));
     if (o.phan === 'II') o.noiCongTac = s('noiCongTac', 200);
+    // Vụ việc UBND tỉnh, Chủ tịch UBND tỉnh là chủ thể được yêu cầu giải trình (Văn phòng UBND tỉnh thống kê, đánh giá; xếp loại gộp vào Văn phòng UBND tỉnh)
+    if (r.ubt === true || r.ubt === 1 || r.ubt === '1') o.ubt = true;
     var l = gtLoai(r.loai);
     if (!l) throw new Error(n + 'chưa chọn loại vụ việc.');
     o.loai = l.v;

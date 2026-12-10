@@ -91,6 +91,8 @@
   }
 
   /** Hồ sơ theo bản đang sửa (dùng để xuất Word và tính Mẫu số 03). */
+  /** Văn phòng UBND tỉnh: có thêm nhóm III (vụ việc của UBND tỉnh, Chủ tịch UBND tỉnh). */
+  function laVpub() { return !!(hs && hs.donVi && hs.donVi.ma === GT_MA_VPUB); }
   function banNhap() { return { donVi: hs.donVi, keKhai: st.keKhai, vuViec: st.vuViec, files: hs.files || {} }; }
   function dis() { return hs.duocSua ? '' : ' disabled'; }
   /** Danh sách loại vụ việc kèm tên đầy đủ, để đơn vị không phải tra lại Hướng dẫn. */
@@ -138,7 +140,11 @@
         ['Mỗi vụ việc loại (2), (4), (7) lập 01 <b>phiếu chấm điểm</b>: <b>Mẫu TT-01</b> (' + lkVb('968') + ') nếu áp dụng Bộ tiêu chí tại Quyết định số 968/QĐ-TTCP; <b>Mẫu số 06</b> (' + lkVb('3910') + ') nếu áp dụng Bộ tiêu chí khác. ' +
           'Cách làm như vụ việc của cơ quan, đơn vị: chấm điểm trong vụ việc → tải phiếu đã điền sẵn → ký → tải PDF lên tại vụ việc.', ['Mẫu TT-01', 'Mẫu số 06']],
         ['Mỗi cá nhân có vụ việc lập 01 <b>báo cáo tổng hợp của cá nhân</b>: <b>Mẫu TT-02</b> (' + lkVb('968') + ') nếu áp dụng Bộ tiêu chí tại Quyết định số 968/QĐ-TTCP; <b>Mẫu số 05</b> (' + lkVb('3910') + ') nếu áp dụng Bộ tiêu chí khác. ' +
-          'Hệ thống lập sẵn Mẫu TT-02 từ dữ liệu đã nhập (nút tên từng cá nhân tại mục 6). Cá nhân ký, lưu PDF, tải lên tại mục 7, loại "Báo cáo tổng hợp của cá nhân".', ['Mẫu TT-02', 'Mẫu số 05']]]) + '</div>';
+          'Hệ thống lập sẵn Mẫu TT-02 từ dữ liệu đã nhập (nút tên từng cá nhân tại mục 6). Cá nhân ký, lưu PDF, tải lên tại mục 7, loại "Báo cáo tổng hợp của cá nhân".', ['Mẫu TT-02', 'Mẫu số 05']]]) +
+      (laVpub() ? '<div class="nhom2">III. Vụ việc UBND tỉnh, Chủ tịch UBND tỉnh là chủ thể được yêu cầu giải trình (Văn phòng UBND tỉnh thống kê, đánh giá)</div>' +
+        '<p class="muted">Vụ việc của UBND tỉnh chấm theo phiếu của cơ quan (Mẫu TT-03 hoặc Mẫu số 07); vụ việc của Chủ tịch UBND tỉnh chấm theo phiếu của cá nhân (Mẫu TT-01 hoặc Mẫu số 06), có báo cáo Mẫu TT-02. ' +
+        'Phiếu chấm điểm, báo cáo xuất từ trang có ô xác nhận của Văn phòng UBND tỉnh. Kết quả được tổng hợp chung vào Mẫu số 03, xếp loại của Văn phòng UBND tỉnh.</p><div id="dsIII"></div>' +
+        (hs.duocSua ? '<button class="btn vien nho" type="button" data-them="UBT_I">+ Thêm vụ việc của UBND tỉnh</button> <button class="btn vien nho" type="button" data-them="UBT_II">+ Thêm vụ việc của Chủ tịch UBND tỉnh</button>' : '') : '') + '</div>';
 
     h += '<div class="card"><h2 id="m03Td">4. Biểu tổng hợp số liệu (Mẫu số 03)</h2><p class="muted">Hệ thống tự tính từ Danh mục vụ việc; đơn vị không nhập. Cột "Số liệu" là số vụ việc, không phải điểm.</p><div id="m03"></div></div>';
 
@@ -211,9 +217,10 @@
   }
 
   function renderDs() {
-    ['I', 'II'].forEach(function (ph) {
-      var l = st.vuViec.filter(function (v) { return v.phan === ph; });
-      $('#ds' + ph).innerHTML = l.length ? l.map(vvHtml).join('') : '<p class="muted">Chưa có vụ việc.</p>';
+    ['I', 'II', 'III'].forEach(function (ph) {
+      var o = $('#ds' + ph); if (!o) return;
+      var l = st.vuViec.filter(function (v) { return ph === 'III' ? v.ubt : !v.ubt && v.phan === ph; });
+      o.innerHTML = l.length ? l.map(vvHtml).join('') : '<p class="muted">Chưa có vụ việc.</p>';
     });
   }
 
@@ -224,7 +231,8 @@
         '" placeholder="' + esc(goiY || '') + '" value="' + esc(v[key] == null ? '' : v[key]) + '"' + d + '></div>';
     };
     var b = '<div class="vv-grid">' + inp('ten', 'Tên vụ việc, yêu cầu giải trình', 400, true, true, 'Chỉ nêu ngắn gọn tên vụ việc') +
-      inp('chuThe', caNhan ? 'Họ tên, chức vụ cá nhân được yêu cầu giải trình' : 'Cơ quan, tổ chức, đơn vị được yêu cầu giải trình', 200, true) +
+      inp('chuThe', caNhan ? 'Họ tên, chức vụ cá nhân được yêu cầu giải trình' : 'Cơ quan, tổ chức, đơn vị được yêu cầu giải trình', 200, true, false,
+        v.ubt && caNhan ? 'Ví dụ: Nguyễn Văn A, Chủ tịch UBND tỉnh' : '') +
       (caNhan ? inp('noiCongTac', 'Cơ quan, đơn vị nơi cá nhân công tác', 200) : '') +
       '<div class="rong"><label>Loại vụ việc <span class="req">*</span></label><select data-vv="loai"' + d + '><option value="">-- Chọn loại vụ việc --</option>' +
       GT_LOAI.map(function (x) { return '<option value="' + x.v + '"' + (l && l.v === x.v ? ' selected' : '') + '>(' + x.v + ') ' + esc(x.t) + '</option>'; }).join('') + '</select></div>';
@@ -485,9 +493,12 @@
   function onClick(e) {
     var t = e.target.closest('button'); if (!t) return;
     if (t.dataset.them) {
-      var ph = t.dataset.them;
-      st.vuViec.push({ id: 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8), phan: ph, ten: '', chuThe: ph === 'I' ? hs.donVi.ten : '',
-        noiCongTac: ph === 'II' ? hs.donVi.ten : '', loai: '', boTieuChi: '968', ghiChu: '', __mo: true });
+      var ph = t.dataset.them, ubt = ph.indexOf('UBT_') === 0;
+      if (ubt) ph = ph.slice(4);
+      var vm = { id: 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8), phan: ph, ten: '', chuThe: ph === 'I' ? hs.donVi.ten : '',
+        noiCongTac: ph === 'II' ? hs.donVi.ten : '', loai: '', boTieuChi: '968', ghiChu: '', __mo: true };
+      if (ubt) { vm.ubt = true; vm.chuThe = ph === 'I' ? 'UBND tỉnh' : ''; vm.noiCongTac = ph === 'II' ? 'UBND tỉnh' : ''; }
+      st.vuViec.push(vm);
       docMo(); renderDs(); danhDau(); return;
     }
     if (t.dataset.xoavv) {
