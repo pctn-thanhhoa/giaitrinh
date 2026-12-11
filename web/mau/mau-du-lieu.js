@@ -322,7 +322,7 @@ window.GT_MAU = {
     "loai": 2,
     "ghiChu": "",
     "boTieuChi": "KHAC",
-    "tenBoTieuChi": "Quyết định số …/QĐ-B… ngày …/…/2026 của Bộ trưởng Bộ … (ghi đúng số, ngày văn bản ban hành Bộ tiêu chí của bộ, ngành)",
+    "tenBoTieuChi": "Khung tiêu chí tại Thông tư số 02/2026/TT-TTCP ngày 30/6/2026 của Thanh tra Chính phủ",
     "ngayTiepNhan": "07/09/2026",
     "chamNhom": {
      "A": 20,
@@ -345,7 +345,7 @@ window.GT_MAU = {
      "moTa": "Phiếu chấm điểm Mẫu TT-03 (đã ký)",
      "thoiGian": "18/12/2026 09:05",
      "url": "mau/GT26.SOA.001-PHIEU.pdf",
-     "kb": 365
+     "kb": 378
     },
     {
      "fileId": "mau-GT26.SOA.001-CHUNG.pdf",
@@ -419,7 +419,7 @@ window.GT_MAU = {
      "moTa": "Phiếu chấm điểm Mẫu TT-03 (đã ký)",
      "thoiGian": "18/12/2026 09:05",
      "url": "mau/GT26.SOA.002-PHIEU.pdf",
-     "kb": 365
+     "kb": 378
     },
     {
      "fileId": "mau-GT26.SOA.002-CHUNG.pdf",
@@ -450,7 +450,7 @@ window.GT_MAU = {
      "moTa": "Phiếu chấm điểm Mẫu TT-03 (đã ký)",
      "thoiGian": "18/12/2026 09:31",
      "url": "mau/GT26.SOA.004-PHIEU.pdf",
-     "kb": 365
+     "kb": 376
     },
     {
      "fileId": "mau-GT26.SOA.004-CHUNG.pdf",
@@ -470,7 +470,7 @@ window.GT_MAU = {
      "moTa": "Phiếu chấm điểm Mẫu TT-03 (đã ký)",
      "thoiGian": "18/12/2026 09:52",
      "url": "mau/GT26.SOA.008-PHIEU.pdf",
-     "kb": 364
+     "kb": 377
     },
     {
      "fileId": "mau-GT26.SOA.008-CHUNG.pdf",
@@ -490,7 +490,7 @@ window.GT_MAU = {
      "moTa": "Phiếu chấm điểm Mẫu TT-01 (đã ký)",
      "thoiGian": "18/12/2026 10:15",
      "url": "mau/GT26.SOA.009-PHIEU.pdf",
-     "kb": 362
+     "kb": 375
     },
     {
      "fileId": "mau-GT26.SOA.009-CHUNG.pdf",
@@ -510,7 +510,7 @@ window.GT_MAU = {
      "moTa": "Phiếu chấm điểm Mẫu TT-01 (đã ký)",
      "thoiGian": "18/12/2026 09:12",
      "url": "mau/GT26.SOA.010-PHIEU.pdf",
-     "kb": 364
+     "kb": 376
     },
     {
      "fileId": "mau-GT26.SOA.010-CHUNG.pdf",
@@ -530,7 +530,7 @@ window.GT_MAU = {
      "moTa": "Phiếu chấm điểm Mẫu số 06 (đã ký)",
      "thoiGian": "18/12/2026 09:31",
      "url": "mau/GT26.SOA.011-PHIEU.pdf",
-     "kb": 320
+     "kb": 323
     },
     {
      "fileId": "mau-GT26.SOA.011-CHUNG.pdf",
@@ -550,7 +550,7 @@ window.GT_MAU = {
      "moTa": "Báo cáo kết quả đánh giá (đã ký)",
      "thoiGian": "18/12/2026 09:52",
      "url": "mau/GT26.SOA-BAOCAO.pdf",
-     "kb": 367
+     "kb": 368
     },
     {
      "fileId": "mau-GT26.SOA-MAU03.pdf",
@@ -559,7 +559,7 @@ window.GT_MAU = {
      "moTa": "Mẫu số 03 (đã ký)",
      "thoiGian": "18/12/2026 10:03",
      "url": "mau/GT26.SOA-MAU03.pdf",
-     "kb": 296
+     "kb": 297
     },
     {
      "fileId": "mau-GT26.SOA-MAU04.pdf",
@@ -568,7 +568,7 @@ window.GT_MAU = {
      "moTa": "Mẫu số 04 (đã ký)",
      "thoiGian": "18/12/2026 10:15",
      "url": "mau/GT26.SOA-MAU04.pdf",
-     "kb": 320
+     "kb": 322
     },
     {
      "fileId": "mau-GT26.SOA-CANHAN.pdf",
@@ -577,7 +577,7 @@ window.GT_MAU = {
      "moTa": "Báo cáo tổng hợp của cá nhân Mẫu TT-02: Nguyễn Văn A, Trưởng phòng Kế hoạch - Tài chính",
      "thoiGian": "18/12/2026 09:05",
      "url": "mau/GT26.SOA-CANHAN.pdf",
-     "kb": 318
+     "kb": 319
     },
     {
      "fileId": "mau-GT26.SOA-CANHAN_2.pdf",
@@ -586,7 +586,7 @@ window.GT_MAU = {
      "moTa": "Báo cáo tổng hợp của cá nhân Mẫu TT-02: Trần Thị B, Phó Trưởng phòng Quản lý giá",
      "thoiGian": "18/12/2026 09:12",
      "url": "mau/GT26.SOA-CANHAN_2.pdf",
-     "kb": 314
+     "kb": 315
     },
     {
      "fileId": "mau-GT26.SOA-DMKC.pdf",
@@ -595,7 +595,7 @@ window.GT_MAU = {
      "moTa": "Danh mục tài liệu kiểm chứng (đã ký)",
      "thoiGian": "18/12/2026 09:20",
      "url": "mau/GT26.SOA-DMKC.pdf",
-     "kb": 301
+     "kb": 308
     }
    ]
   }
@@ -669,7 +669,7 @@ window.GT_MAU = {
      "moTa": "Mẫu số 03 (đã ký)",
      "thoiGian": "16/12/2026 09:12",
      "url": "mau/GT26.XAB-MAU03.pdf",
-     "kb": 296
+     "kb": 297
     },
     {
      "fileId": "mau-GT26.XAB-MAU04.pdf",
@@ -678,7 +678,7 @@ window.GT_MAU = {
      "moTa": "Mẫu số 04 (đã ký)",
      "thoiGian": "16/12/2026 09:20",
      "url": "mau/GT26.XAB-MAU04.pdf",
-     "kb": 299
+     "kb": 300
     }
    ]
   }

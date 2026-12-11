@@ -11,7 +11,7 @@
     function run(r, o) {
       if (typeof r === 'string') r = { t: r };
       var b = r.b === undefined ? o.b : r.b, i = r.i === undefined ? o.i : r.i, sz = r.sz || o.sz;
-      var pr = (b ? '<w:b/>' : '') + (i ? '<w:i/>' : '') + (sz ? '<w:sz w:val="' + sz + '"/><w:szCs w:val="' + sz + '"/>' : '') + (r.sup ? '<w:vertAlign w:val="superscript"/>' : '');
+      var pr = (b ? '<w:b/>' : '') + (i ? '<w:i/>' : '') + (r.color ? '<w:color w:val="' + r.color + '"/>' : '') + (sz ? '<w:sz w:val="' + sz + '"/><w:szCs w:val="' + sz + '"/>' : '') + (r.sup ? '<w:vertAlign w:val="superscript"/>' : '');
       var t = String(r.t).split('\n').map(function (s) { return '<w:t xml:space="preserve">' + x(s) + '</w:t>'; }).join('<w:br/>');
       return '<w:r>' + (pr ? '<w:rPr>' + pr + '</w:rPr>' : '') + t + '</w:r>';
     }
@@ -116,13 +116,15 @@
   function coQuan(hs) { return laXa(hs) ? 'UBND ' + lcDau(tenDv(hs)) : tenDv(hs); }
   function lcDau(s) { return s.charAt(0).toLowerCase() + s.slice(1); }
 
+  /** Chỉ dùng khi dựng tài liệu mẫu (tools/tao-mau.js): { so, ngayDay, ngayNgan, chucVu, thuTruong, lapBieu, luu } - số, ngày, người ký giả định. */
+  var KM = null;
   /** Phần đầu báo cáo: tên cơ quan, quốc hiệu, tiêu ngữ, địa danh ngày tháng. */
   function dauVanBan(D, hs) {
     var trai = laXa(hs) ? [{ t: 'ỦY BAN NHÂN DÂN', b: true }, { t: '\n' + tenDv(hs).toUpperCase(), b: true }] : [{ t: 'UBND TỈNH THANH HÓA' }, { t: '\n' + tenDv(hs).toUpperCase(), b: true }];
     return D.tbl([40, 60], [D.tr([
-      D.tc([D.p(trai, { jc: 'center', sz: 26 }), D.p('Số:        /BC-' + CHAM, { jc: 'center', sz: 26, before: 120 })], 3628),
-      D.tc([D.p([{ t: 'CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM', b: true, sz: 26 }, { t: '\nĐộc lập - Tự do - Hạnh phúc', b: true }], { jc: 'center' }),
-        D.p(CHAM + ', ngày      tháng      năm 2026', { jc: 'center', i: true, before: 120 })], 5443)
+      D.tc([D.p(trai, { jc: 'center', sz: 26 }), D.p(KM ? 'Số: ' + KM.so : 'Số:        /BC-' + CHAM, { jc: 'center', sz: 26, before: 120 })], 3628),
+      D.tc([D.p([{ t: 'CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM', b: true, sz: 24 }, { t: '\nĐộc lập - Tự do - Hạnh phúc', b: true }], { jc: 'center' }),
+        D.p(KM ? KM.ngayDay : CHAM + ', ngày      tháng      năm 2026', { jc: 'center', i: true, before: 120 })], 5443)
     ])], false);
   }
 
@@ -132,8 +134,8 @@
 
   function kyBieu(D) {
     return D.p('', { before: 200 }) + D.tbl([50, 50], [D.tr([
-      D.tc([D.p([{ t: 'Người lập biểu', b: true }, { t: '\n(Ký, ghi rõ họ tên, chức vụ, đơn vị)', i: true, sz: 24 }], { jc: 'center' })], 0),
-      D.tc([D.p([{ t: 'Thủ trưởng cơ quan, đơn vị', b: true }, { t: '\n(Ký số, ghi rõ họ tên, chức vụ)', i: true, sz: 24 }], { jc: 'center' })], 0)
+      D.tc([D.p(KM ? [{ t: 'Người lập biểu', b: true }, { t: '\n(Đã ký)', i: true }, { t: '\n\n' + KM.lapBieu, b: true }] : [{ t: 'Người lập biểu', b: true }, { t: '\n(Ký, ghi rõ họ tên, chức vụ, đơn vị)', i: true, sz: 24 }], { jc: 'center' })], 0),
+      D.tc([D.p(KM ? [{ t: KM.chucVu, b: true }, { t: '\n(Đã ký số)', i: true }, { t: '\n\n' + KM.thuTruong, b: true }] : [{ t: 'Thủ trưởng cơ quan, đơn vị', b: true }, { t: '\n(Ký số, ghi rõ họ tên, chức vụ)', i: true, sz: 24 }], { jc: 'center' })], 0)
     ])], false);
   }
 
@@ -203,8 +205,8 @@
         than([{ t: 'Hồ sơ kèm theo: (1) Mẫu số 03; (2) Mẫu số 04 (đã ghi điểm, kết quả); (3) Phiếu chấm điểm của cơ quan, đơn vị; (4) Hồ sơ báo cáo kết quả đánh giá của các cá nhân (báo cáo tổng hợp và phiếu chấm điểm); (5) Tài liệu, dữ liệu kiểm chứng bản điện tử của từng vụ việc và Danh mục tài liệu kiểm chứng (Mẫu DMKC).', i: true }], { before: 120 });
     }
     b += D.p('', { before: 200 }) + kyTen(D,
-      [D.p([{ t: 'Nơi nhận:', b: true, i: true, sz: 24 }, { t: '\n- UBND tỉnh (qua Thanh tra tỉnh);\n- Lưu: VT, ….', sz: 22 }])],
-      [D.p([{ t: 'THỦ TRƯỞNG CƠ QUAN, ĐƠN VỊ', b: true }, { t: '\n(Ký số, ghi rõ họ tên)', i: true, sz: 24 }], { jc: 'center' })]);
+      [D.p([{ t: 'Nơi nhận:', b: true, i: true, sz: 24 }, { t: '\n- UBND tỉnh (qua Thanh tra tỉnh);\n- Lưu: VT, ' + (KM ? KM.luu : '…') + '.', sz: 22 }])],
+      [D.p(KM ? [{ t: KM.chucVu, b: true }, { t: '\n(Đã ký số)', i: true }, { t: '\n\n' + KM.thuTruong, b: true }] : [{ t: 'THỦ TRƯỞNG CƠ QUAN, ĐƠN VỊ', b: true }, { t: '\n(Ký số, ghi rõ họ tên)', i: true, sz: 24 }], { jc: 'center' })]);
     return D.pack(b);
   }
 
@@ -212,7 +214,7 @@
     return D.p(mau, { jc: 'right', b: true }) + D.p(kem, { jc: 'right', i: true, sz: 24 }) +
       tieuDe.map(function (t, i) { return D.p(t, { jc: 'center', b: true, before: i ? 0 : 160 }); }).join('') +
       D.p('NĂM ' + GT_NAM, { jc: 'center', b: true }) +
-      D.p('(Kèm theo Báo cáo số …… ngày …… của ' + coQuan(hs) + ')', { jc: 'center', i: true }) +
+      D.p('(Kèm theo Báo cáo số ' + (KM ? KM.so : '……') + ' ngày ' + (KM ? KM.ngayNgan : '……') + ' của ' + coQuan(hs) + ')', { jc: 'center', i: true }) +
       D.p('CƠ QUAN: ' + coQuan(hs).toUpperCase(), { before: 160, after: 120, b: true });
   }
   var KEM3910 = '(Kèm theo Công văn số 3910/TTCP-C.IV ngày 21/10/2026 của Thanh tra Chính phủ)';
@@ -293,7 +295,8 @@
 
   /**
    * Phiếu chấm điểm một vụ việc, điền sẵn theo dữ liệu trên trang.
-   * ky (tùy chọn, dùng cho tài liệu mẫu): { ngay, nguoi1, nguoi2 } - họ tên người ký.
+   * ky (tùy chọn, dùng cho tài liệu mẫu): { ngay, nguoi1, nguoi2 } - họ tên người ký; { nguoiYeuCau, thoiGianGT, hinhThuc } - thông tin vụ việc khi trang không lưu;
+   * ghiNhom { A: [căn cứ chấm, tài liệu], … } cho Bộ tiêu chí khác; raSoat { luuY, coQuan, nguoi, ngay, thuTruong, nguoiKy, lyDo, quyetDinh } - phần rà soát giả định.
    */
   function phieu(hs, v, ky) {
     ky = ky || {};
@@ -316,8 +319,8 @@
     } else b += L('I. Cơ quan/tổ chức/đơn vị thực hiện giải trình: ' + (v.chuThe || coQuan(hs)));
     b += H(R[0] + '. Vụ việc, yêu cầu giải trình') +
       L('1. Mã số vụ việc, yêu cầu giải trình: ' + (v.maSo || CHAM)) + L('2. Tên vụ việc, yêu cầu giải trình: ' + (v.ten || CHAM)) +
-      L('3. Cơ quan, tổ chức, cá nhân yêu cầu giải trình: ' + (v.nguoiYeuCau || CHAM)) + L('4. Thời gian thực hiện việc giải trình: ' + (v.thoiGianGT || CHAM)) +
-      L('5. Hình thức giải trình: ' + (v.hinhThuc || CHAM));
+      L('3. Cơ quan, tổ chức, cá nhân yêu cầu giải trình: ' + (v.nguoiYeuCau || ky.nguoiYeuCau || CHAM)) + L('4. Thời gian thực hiện việc giải trình: ' + (v.thoiGianGT || ky.thoiGianGT || CHAM)) +
+      L('5. Hình thức giải trình: ' + (v.hinhThuc || ky.hinhThuc || CHAM));
     var tep = ((hs.files || {})[v.maSo] || []).filter(function (x) { return x.loaiTep !== 'PHIEU'; });
     b += H(R[1] + '. Tài liệu, dữ liệu kiểm chứng:') + (tep.length ? tep.map(function (x, i) {
       return L((i + 1) + '. ' + (x.moTa || 'Tài liệu kiểm chứng') + ' (tệp ' + String(x.ten).replace(/\.pdf$/i, '') + ').');
@@ -329,9 +332,9 @@
     var g = { jc: 'center' }, gd = { jc: 'center', b: true };
     if (khac) {
       GT_NHOM_KHAC.forEach(function (n) {
-        var d = (v.chamNhom || {})[n.ma];
-        rows.push(D.tr([o(n.ma + '. ' + n.ten.toUpperCase(), { b: true }), o(''), o(''), o(String(n.toiDa), gd), o(d === undefined || d === '' ? '' : gtSo2(gtNum(d)), gd)]));
-        rows.push(D.tr([o('(Ghi các tiêu chí thành phần ' + n.ma + '.1, ' + n.ma + '.2, … theo Bộ tiêu chí của bộ, ngành)', { i: true }), o(''), o(''), o(''), o('')]));
+        var d = (v.chamNhom || {})[n.ma], gn = (ky.ghiNhom || {})[n.ma];
+        rows.push(D.tr([o(n.ma + '. ' + n.ten.toUpperCase(), { b: true }), o(gn ? gn[0] : ''), o(gn ? gn[1] : ''), o(String(n.toiDa), gd), o(d === undefined || d === '' ? '' : gtSo2(gtNum(d)), gd)]));
+        if (!gn) rows.push(D.tr([o('(Ghi các tiêu chí thành phần ' + n.ma + '.1, ' + n.ma + '.2, … theo Bộ tiêu chí của bộ, ngành)', { i: true }), o(''), o(''), o(''), o('')]));
       });
     } else {
       GT_TIEU_CHI[kieu].forEach(function (t) {
@@ -352,21 +355,27 @@
     else b += D.tbl([50, 50], [D.tr([oKy(D, '', v.ubt ? XN_VPUB : 'Thủ trưởng cơ quan, tổ chức, đơn vị tự đánh giá', ky.nguoi1),
       oKy(D, ky.ngay || NGAY_KY, 'Người được giao tham mưu đánh giá', ky.nguoi2)])], false);
     // Phần dành cho cơ quan, đơn vị rà soát và người có thẩm quyền (để trống)
-    var doiTuong = caNhan ? 'cá nhân' : 'cơ quan, tổ chức, đơn vị';
+    var doiTuong = caNhan ? 'cá nhân' : 'cơ quan, tổ chức, đơn vị', rs = ky.raSoat, dongRs;
+    if (rs) {
+      var nh = khac ? GT_NHOM_KHAC.map(function (n) { return [n.ma + '. ' + n.ten, gtNum((v.chamNhom || {})[n.ma])]; }) :
+        GT_TIEU_CHI[kieu].filter(function (t) { return !t.cachTinh; }).map(function (t) { return [t.ma + '. ' + t.ten, gtDiemDong(kieu, t, v.cham)]; });
+      dongRs = nh.map(function (n, i) { return D.tr([o(String(i + 1), g), o(n[0]), o(gtSo2(n[1]), g), o(gtSo2(n[1]), g), o(rs.lyDo)]); });
+      dongRs.push(D.tr([o(''), o('Tổng điểm', { b: true }), o(gtSo2(gtNum(v.diem)), gd), o(gtSo2(gtNum(v.diem)), gd), o('')]));
+    } else dongRs = [D.tr([o('1', g), o('…'), o(''), o(''), o('')]), D.tr([o('2', g), o('…'), o(''), o(''), o('')])];
     b += H(R[4] + '. KẾT QUẢ RÀ SOÁT, KIỂM TRA CỦA CƠ QUAN, ĐƠN VỊ ĐƯỢC PHÂN CÔNG') +
-      L('Tên cơ quan, đơn vị rà soát, kiểm tra: ' + CHAM + CHAM + CHAM) + L('Tên người được giao nhiệm vụ rà soát, kiểm tra: ' + CHAM + CHAM + CHAM) + D.p('', { after: 60 }) +
-      D.tbl([6, 34, 18, 14, 28], [D.tr(['TT', 'Tiêu chí đánh giá', 'Điểm tự chấm của ' + doiTuong, 'Điểm sau rà soát', 'Lý do điều chỉnh điểm'].map(function (t) { return o(t, { jc: 'center', b: true, v: 'center' }); }), true),
-        D.tr([o('1', g), o('…'), o(''), o(''), o('')]), D.tr([o('2', g), o('…'), o(''), o(''), o('')])], true) + D.p('', { after: 100 }) +
-      D.tbl([50, 50], [D.tr([oKy(D, NGAY_KY, 'Thủ trưởng cơ quan, đơn vị rà soát, kiểm tra'), oKy(D, NGAY_KY, 'Người rà soát, kiểm tra')])], false) +
+      (rs && rs.luuY ? D.p([{ t: rs.luuY.replace('{V}', R[4]).replace('{VI}', R[5]), i: true, color: 'C00000' }], { sz: 24, jc: 'both', after: 40 }) : '') +
+      L('Tên cơ quan, đơn vị rà soát, kiểm tra: ' + (rs ? rs.coQuan : CHAM + CHAM + CHAM)) + L('Tên người được giao nhiệm vụ rà soát, kiểm tra: ' + (rs ? rs.nguoi : CHAM + CHAM + CHAM)) + D.p('', { after: 60 }) +
+      D.tbl([6, 34, 18, 14, 28], [D.tr(['TT', 'Tiêu chí đánh giá', 'Điểm tự chấm của ' + doiTuong, 'Điểm sau rà soát', 'Lý do điều chỉnh điểm'].map(function (t) { return o(t, { jc: 'center', b: true, v: 'center' }); }), true)].concat(dongRs), true) + D.p('', { after: 100 }) +
+      D.tbl([50, 50], [D.tr([oKy(D, rs ? rs.ngay : NGAY_KY, 'Thủ trưởng cơ quan, đơn vị rà soát, kiểm tra', rs && rs.thuTruong), oKy(D, rs ? rs.ngay : NGAY_KY, 'Người rà soát, kiểm tra', rs && rs.nguoiKy)])], false) +
       H(R[5] + '. QUYẾT ĐỊNH CỦA NGƯỜI CÓ THẨM QUYỀN VỀ ĐIỂM TỰ ĐÁNH GIÁ CHÍNH THỨC TRONG TRƯỜNG HỢP ' + (caNhan ? 'CÁ NHÂN' : 'CƠ QUAN, TỔ CHỨC, ĐƠN VỊ TỰ ĐÁNH GIÁ') + ' CÓ Ý KIẾN ĐỐI VỚI ĐIỂM SAU RÀ SOÁT') +
-      L(CHAM_DAI) + L(CHAM_DAI) + D.tbl([50, 50], [D.tr([D.tc('', 0), oKy(D, NGAY_KY, 'Người có thẩm quyền')])], false);
+      (rs ? L(rs.quyetDinh.replace('{dt}', doiTuong)) : L(CHAM_DAI) + L(CHAM_DAI) + D.tbl([50, 50], [D.tr([D.tc('', 0), oKy(D, NGAY_KY, 'Người có thẩm quyền')])], false));
     return D.pack(b);
   }
 
   /** Báo cáo tổng hợp của cá nhân (Mẫu TT-02), lập từ các vụ việc Phần II của cá nhân đó. ky (tùy chọn): { ngay, kinhGui, nguoi1, nguoi2 }. */
   function tt02(hs, tenCaNhan, ky) {
     ky = ky || {};
-    var D = tao(true), sz = 24, khoa = String(tenCaNhan || '').trim().toLowerCase();
+    var D = tao(true), sz = 24, khoa = String(tenCaNhan || '').trim().toLowerCase(), rs = ky.raSoat;
     var ds = (hs.vuViec || []).filter(function (v) { return v.phan === 'II' && String(v.chuThe || '').trim().toLowerCase() === khoa && gtLoai(v.loai) && gtLoai(v.loai).tinh; });
     if (!ds.length) throw new Error('Cá nhân chưa có vụ việc được đánh giá.');
     var cn = tachTen(ds[0].chuThe), x = gtXepLoai(ds), daCo = ds.filter(function (v) { return gtLoai(v.loai).daCo; }).length;
@@ -379,7 +388,7 @@
     var dau = function (ts) { return D.tr(ts.map(function (t) { return o(t, { jc: 'center', b: true, v: 'center' }); }), true); };
     var b = D.p('Mẫu TT-02', { jc: 'right', b: true }) + D.p(KEM968, { jc: 'right', i: true, sz: 24 }) +
       D.tbl([40, 60], [D.tr([
-        D.tc([D.p([{ t: (ds[0].ubt ? TINH : coQuan(hs)).toUpperCase(), b: true }], { jc: 'center', sz: 26 }), D.p('Số văn bản: ……', { jc: 'center', sz: 26, before: 120 })], 0),
+        D.tc([D.p([{ t: (ds[0].ubt ? TINH : coQuan(hs)).toUpperCase(), b: true }], { jc: 'center', sz: 26 }), D.p('Số văn bản: ' + (ky.soVb || '……'), { jc: 'center', sz: 26, before: 120 })], 0),
         D.tc([D.p([{ t: 'CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM', b: true, sz: 26 }, { t: '\nĐộc lập - Tự do - Hạnh phúc', b: true }], { jc: 'center' }),
           D.p(ky.ngay || NGAY_KY, { jc: 'center', i: true, before: 120 })], 0)])], false) +
       D.p('BÁO CÁO', { jc: 'center', b: true, before: 240 }) +
@@ -412,13 +421,14 @@
       D.tbl([50, 50], [D.tr([D.tc([D.p(ky.nguoi2 ? [{ t: '(Đã ký)', i: true }, { t: '\n\n' + ky.nguoi2, b: true }] :
         [{ t: '(Ký, ghi rõ họ tên, chức vụ, đơn vị)', i: true, sz: 24 }, { t: '\n\n\n' }], { jc: 'center' })], 0), D.tc('', 0)])], false) +
       D.p('VI. KẾT QUẢ RÀ SOÁT, KIỂM TRA CỦA CƠ QUAN, ĐƠN VỊ ĐẦU MỐI ĐƯỢC PHÂN CÔNG', { b: true, before: 160, after: 80 }) +
-      D.tbl([50, 50], [D.tr([oKy(D, '', 'THỦ TRƯỞNG CƠ QUAN, ĐƠN VỊ ĐẦU MỐI'), oKy(D, '', 'NGƯỜI RÀ SOÁT, KIỂM TRA')])], false) +
+      (rs && rs.luuY ? D.p([{ t: rs.luuY.replace('{V}', 'VI').replace('{VI}', 'VII, Mục VIII').replace('lập phiếu', 'lập báo cáo').replace('hai mục này', 'các mục này'), i: true, color: 'C00000' }], { sz: 24, jc: 'both', after: 60 }) : '') +
+      D.tbl([50, 50], [D.tr([oKy(D, rs ? rs.ngay : '', 'THỦ TRƯỞNG CƠ QUAN, ĐƠN VỊ ĐẦU MỐI', rs && rs.thuTruong), oKy(D, rs ? rs.ngay : '', 'NGƯỜI RÀ SOÁT, KIỂM TRA', rs && rs.nguoiKy)])], false) +
       D.p('VII. QUYẾT ĐỊNH CỦA NGƯỜI CÓ THẨM QUYỀN VỀ ĐIỂM TỰ ĐÁNH GIÁ CHÍNH THỨC TRONG TRƯỜNG HỢP CÁ NHÂN CÓ Ý KIẾN ĐỐI VỚI ĐIỂM SAU RÀ SOÁT', { b: true, before: 160, after: 80 }) +
       D.tbl([5, 14, 27, 13, 12, 16, 13], [dau(['STT', 'Mã số vụ việc, yêu cầu giải trình', 'Tên vụ việc, yêu cầu giải trình', 'Điểm tự chấm của cá nhân (điểm)', 'Điểm sau rà soát (điểm)',
-        'Điểm tự đánh giá chính thức theo quyết định của Người có thẩm quyền (điểm)', 'Kết quả đánh giá ("Đạt" hoặc "Không đạt")']),
-        D.tr([o('1', g), o('…'), o('…'), o(''), o(''), o(''), o('')]), D.tr([o('2', g), o('…'), o('…'), o(''), o(''), o(''), o('')])], true) +
+        'Điểm tự đánh giá chính thức theo quyết định của Người có thẩm quyền (điểm)', 'Kết quả đánh giá ("Đạt" hoặc "Không đạt")'])].concat(rs ? ds.map(function (v, i) { var d = gtLoai(v.loai).khongDat ? '' : gtSo2(gtNum(v.diem)); return D.tr([o(String(i + 1), g), o(v.maSo || '', g), o(v.ten), o(d, g), o(d, g), o('Không phát sinh', g), o(gtKetQua(v), g)]); }) :
+        [D.tr([o('1', g), o('…'), o('…'), o(''), o(''), o(''), o('')]), D.tr([o('2', g), o('…'), o('…'), o(''), o(''), o(''), o('')])]), true) +
       D.p('VIII. KẾT QUẢ TỰ XẾP LOẠI ĐÁNH GIÁ ĐỐI VỚI CÁ NHÂN SAU KHI CÓ QUYẾT ĐỊNH CỦA NGƯỜI CÓ THẨM QUYỀN VỀ ĐIỂM TỰ ĐÁNH GIÁ CHÍNH THỨC', { b: true, before: 160, after: 80 }) +
-      bangXl(false) + D.p('', { after: 100 }) + D.tbl([50, 50], [D.tr([D.tc('', 0), oKy(D, NGAY_KY, 'Người có thẩm quyền')])], false) +
+      (rs ? D.than(rs.quyetDinh.replace('{dt}', 'cá nhân') + ' Kết quả xếp loại giữ như Mục IV.') : bangXl(false) + D.p('', { after: 100 }) + D.tbl([50, 50], [D.tr([D.tc('', 0), oKy(D, NGAY_KY, 'Người có thẩm quyền')])], false)) +
       D.p('Ghi chú: Tỷ lệ phần trăm được tính đến hai chữ số thập phân sau dấu phẩy, không làm tròn lên để đạt ngưỡng. Tên vụ việc nêu ngắn gọn, bảo đảm quy định về bảo vệ bí mật nhà nước, bí mật cá nhân.', { i: true, sz: 22, before: 120, jc: 'both' });
     return D.pack(b);
   }
@@ -578,7 +588,7 @@
   var LOAI = { baoCao: [baoCao, 'Bao_cao'], mau03: [mau03, 'Mau_so_03'], mau04: [mau04, 'Mau_so_04'], dmkc: [dmkc, 'Mau_DMKC'] };
   var TINH_LOAI = { mau02: [mau02, 'Mau_so_02'], mau03: [function (T) { return mau03(hsTinh(T)); }, 'Mau_so_03'], mau04: [function (T) { return mau04(hsTinh(T)); }, 'Mau_so_04'],
     dmkc: [function (T) { return dmkc(hsTinh(T)); }, 'Danh_muc_tai_lieu_kiem_chung'], baoCao: [baoCaoTinh, 'Du_thao_Bao_cao_UBND_tinh'], thamKhao: [thamKhao, 'Tong_hop_noi_dung_don_vi_tu_bao_cao'] };
-  var api = { _tao: tao, phieu: phieu, tt02: tt02, hsTinh: hsTinh, tinh: function (loai, T) { return TINH_LOAI[loai][0](T); },
+  var api = { _tao: tao, _datMau: function (m) { KM = m || null; }, phieu: phieu, tt02: tt02, hsTinh: hsTinh, tinh: function (loai, T) { return TINH_LOAI[loai][0](T); },
     /** Xuất biểu toàn tỉnh; tamTinh: còn đơn vị chưa chốt kết quả rà soát thì tên tệp ghi "tam_tinh". */
     xuatTinh: function (loai, T, tamTinh) { taiVe(TINH_LOAI[loai][0](T), 'GT' + String(GT_NAM).slice(-2) + '_Thanh_Hoa_' + TINH_LOAI[loai][1] + (tamTinh ? '_tam_tinh' : '')); },
     xuat: function (loai, hs, doiTuong) {
