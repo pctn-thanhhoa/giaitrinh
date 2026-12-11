@@ -109,14 +109,14 @@
     dd: 'Tìm vụ việc đã có kết quả đánh giá theo yêu cầu và vụ việc năm trước chưa đánh giá.',
     e: 'Đơn vị trực thuộc rà soát các nguồn tương ứng; cơ quan chủ quản tổng hợp chung.'
   };
-  /** Bước 2 mục 2: 03 câu hỏi xác định yêu cầu phải ghi vào Danh mục; trường hợp không ghi, tình huống thường gặp (thu gọn). */
+  /** Bước 2 mục 2: 03 điều kiện xác định yêu cầu phải ghi vào Danh mục; trường hợp không ghi, tình huống thường gặp (thu gọn). */
   function hdXacDinh() {
     var li = function (a) { return a.map(function (t) { return '<li>' + t + '</li>'; }).join(''); };
     return '<ol class="hoi">' + li([
-      'Có cơ quan, tổ chức, cá nhân đề nghị làm rõ, giải thích về một quyết định, hành vi, bằng văn bản hoặc trình bày trực tiếp đã được ghi lại bằng văn bản, biên bản?',
-      'Quyết định, hành vi đó do cơ quan, đơn vị mình (kể cả đơn vị trực thuộc) hoặc cán bộ, công chức, viên chức của mình ban hành, thực hiện khi làm nhiệm vụ, công vụ?',
-      'Yêu cầu được tiếp nhận trong thời kỳ ' + esc(String(hs.kySoLieu).replace(' - ', ' đến hết ngày ')) + ', hoặc là vụ việc từ năm trước chưa được đánh giá?']) + '</ol>' +
-      '<p class="muted" style="margin:4px 0">Cả 03 câu đều "Có" thì ghi vào Danh mục (mục 3), kể cả yêu cầu không đáp ứng điều kiện giải trình, bị từ chối, chưa giải trình hoặc đang giải trình.</p>' +
+      'Có cơ quan, tổ chức, cá nhân đề nghị làm rõ, giải thích về một quyết định, hành vi, bằng văn bản hoặc trình bày trực tiếp đã được ghi lại bằng văn bản, biên bản.',
+      'Quyết định, hành vi đó do cơ quan, đơn vị (kể cả đơn vị trực thuộc) hoặc cán bộ, công chức, viên chức của cơ quan, đơn vị ban hành, thực hiện khi làm nhiệm vụ, công vụ.',
+      'Yêu cầu được tiếp nhận trong thời kỳ ' + esc(String(hs.kySoLieu).replace(' - ', ' đến hết ngày ')) + ', hoặc là vụ việc từ năm trước chưa được đánh giá.']) + '</ol>' +
+      '<p class="muted" style="margin:4px 0">Yêu cầu đáp ứng đủ 03 điều kiện trên thì phải thống kê vào Danh mục tại mục 3, bao gồm cả yêu cầu không đáp ứng điều kiện giải trình, yêu cầu bị từ chối, yêu cầu chưa giải trình hoặc đang giải trình.</p>' +
       '<details class="hd"><summary>Trường hợp không ghi và tình huống thường gặp</summary><div>' +
       '<p><b>Không ghi vào Danh mục</b> (trừ khi có nội dung đề nghị làm rõ, giải thích đã được tiếp nhận, xử lý theo thủ tục giải trình):</p><ul>' + li([
         'Đơn khiếu nại, tố cáo, phản ánh, kiến nghị đã xử lý theo pháp luật về khiếu nại, tố cáo, tiếp công dân, xử lý phản ánh, kiến nghị.',
@@ -152,7 +152,7 @@
       '<div class="buoc">Bước 1. Rà soát các nguồn thông tin <span class="muted">(đánh dấu nguồn đã rà soát)</span></div><div class="nguon">' +
       GT_NGUON.map(function (n) { return '<label><input type="checkbox" data-nguon="' + n.k + '"' + (k.nguon[n.k] ? ' checked' : '') + dis() + '><span>' + esc(n.t) +
         '<span class="goi-y">' + esc(GOI_Y_NGUON[n.k] || '') + '</span></span></label>'; }).join('') + '</div>' +
-      '<div class="buoc">Bước 2. Xác định yêu cầu phải ghi vào Danh mục <span class="muted">(trả lời 03 câu hỏi với từng yêu cầu tìm được)</span></div>' + hdXacDinh() +
+      '<div class="buoc">Bước 2. Xác định yêu cầu phải ghi vào Danh mục <span class="muted">(yêu cầu phải thống kê khi đáp ứng đủ 03 điều kiện sau)</span></div>' + hdXacDinh() +
       '<div class="buoc">Bước 3. Kết luận</div>' +
       '<div class="chon">' +
       '<label class="' + (k.ketQua === 'KHONG' ? 'on' : '') + '"><input type="radio" name="kq" value="KHONG"' + (k.ketQua === 'KHONG' ? ' checked' : '') + dis() + '><span><b>Không có vụ việc phải đánh giá</b><br>' +
