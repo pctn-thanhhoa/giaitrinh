@@ -128,8 +128,7 @@
         'Cùng một người yêu cầu giải trình lại hoặc bổ sung về việc đã, đang giải trình: không ghi thành vụ việc mới.',
         'Yêu cầu gửi đến cơ quan, đơn vị ghi tại nhóm I; yêu cầu gửi đích danh cá nhân ghi tại nhóm II; mỗi yêu cầu chỉ ghi một nơi.',
         'Vụ việc đã được đánh giá theo yêu cầu trong năm 2026: vẫn ghi, không chấm lại, dùng kết quả đã có.',
-        'Cá nhân có vụ việc đã chuyển công tác, nghỉ hưu, thôi việc: cơ quan, đơn vị cũ ghi vào Danh mục.',
-        'Chưa chắc chắn có phải ghi hay không: trao đổi với Thanh tra tỉnh (Phòng Nghiệp vụ 4) trước khi lập Danh mục.']) + '</ul></div></details>';
+        'Cá nhân có vụ việc đã chuyển công tác, nghỉ hưu, thôi việc: cơ quan, đơn vị cũ ghi vào Danh mục.']) + '</ul></div></details>';
   }
   /** Mục 3: 07 câu hỏi phân loại vụ việc (Bước 2 Hướng dẫn), thu gọn. */
   function hdPhanLoai() {
