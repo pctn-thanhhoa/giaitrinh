@@ -193,7 +193,10 @@
       '<div id="xuatCn"></div>' +
       '<p class="muted" style="margin-top:10px">Phiếu chấm điểm (Mẫu TT-01, TT-03, số 06, số 07) tải tại từng vụ việc ở mục 3; mẫu trống và hướng dẫn ở cuối mỗi nhóm vụ việc của mục 3.</p></div>';
 
-    h += '<div class="card"><h2>7. Tải lên báo cáo, biểu mẫu đã ký</h2><p class="muted">Chỉ nhận tệp PDF, mỗi tệp không quá ' + GT_FILE_MB + ' MB. Hệ thống tự đặt lại tên tệp.</p><div id="tepDv"></div></div>';
+    h += '<div class="card"><h2>7. Tải lên báo cáo, biểu mẫu đã ký (các tệp đã xuất ở mục 6)</h2>' +
+      '<p class="muted">Tải lên bản đã ký (PDF) của các tệp xuất ở mục 6: Báo cáo, Mẫu số 03, Mẫu số 04, báo cáo tổng hợp của cá nhân, Danh mục tài liệu kiểm chứng.</p>' +
+      '<p style="color:#dc2626;font-size:14.5px;margin:4px 0">Phiếu chấm điểm và tài liệu kiểm chứng của từng vụ việc không tải tại mục này mà tải tại chính vụ việc ở mục 3.</p>' +
+      '<p class="muted">Chỉ nhận tệp PDF, mỗi tệp không quá ' + GT_FILE_MB + ' MB. Hệ thống tự đặt lại tên tệp.</p><div id="tepDv"></div></div>';
 
     $('#app').innerHTML = h;
     $('#bar').classList.remove('hidden');
