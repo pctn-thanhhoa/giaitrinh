@@ -100,6 +100,54 @@
     return '<ul class="ds-loai">' + ds.map(function (v) { return '<li>Loại (' + v + ') - ' + esc(gtLoai(v).t) + '</li>'; }).join('') + '</ul>';
   }
 
+  /** Gợi ý tìm gì ở từng nguồn rà soát (mục 1.1 Bước 1 Hướng dẫn), theo khóa của GT_NGUON. */
+  var GOI_Y_NGUON = {
+    a: 'Tìm văn bản đề nghị giải trình, làm rõ, giải thích về quyết định, hành vi của cơ quan, đơn vị, cá nhân.',
+    b: 'Thông báo tiếp nhận, văn bản giao nhiệm vụ; văn bản giải trình, biên bản giải trình trực tiếp đã ban hành.',
+    c: 'Chỉ lấy đơn có nội dung đề nghị làm rõ, giải thích.',
+    d: 'Trường hợp tổ chức, cá nhân đề nghị giải thích về kết quả giải quyết.',
+    dd: 'Tìm vụ việc đã có kết quả đánh giá theo yêu cầu và vụ việc năm trước chưa đánh giá.',
+    e: 'Đơn vị trực thuộc rà soát các nguồn tương ứng; cơ quan chủ quản tổng hợp chung.'
+  };
+  /** Bước 2 mục 2: 03 câu hỏi xác định yêu cầu phải ghi vào Danh mục; trường hợp không ghi, tình huống thường gặp (thu gọn). */
+  function hdXacDinh() {
+    var li = function (a) { return a.map(function (t) { return '<li>' + t + '</li>'; }).join(''); };
+    return '<ol class="hoi">' + li([
+      'Có cơ quan, tổ chức, cá nhân đề nghị làm rõ, giải thích về một quyết định, hành vi, bằng văn bản hoặc trình bày trực tiếp đã được ghi lại bằng văn bản, biên bản?',
+      'Quyết định, hành vi đó do cơ quan, đơn vị mình (kể cả đơn vị trực thuộc) hoặc cán bộ, công chức, viên chức của mình ban hành, thực hiện khi làm nhiệm vụ, công vụ?',
+      'Yêu cầu được tiếp nhận trong thời kỳ ' + esc(String(hs.kySoLieu).replace(' - ', ' đến hết ngày ')) + ', hoặc là vụ việc từ năm trước chưa được đánh giá?']) + '</ol>' +
+      '<p class="muted" style="margin:4px 0">Cả 03 câu đều "Có" thì ghi vào Danh mục (mục 3), kể cả yêu cầu không đáp ứng điều kiện giải trình, bị từ chối, chưa giải trình hoặc đang giải trình.</p>' +
+      '<details class="hd"><summary>Trường hợp không ghi và tình huống thường gặp</summary><div>' +
+      '<p><b>Không ghi vào Danh mục</b> (trừ khi có nội dung đề nghị làm rõ, giải thích đã được tiếp nhận, xử lý theo thủ tục giải trình):</p><ul>' + li([
+        'Đơn khiếu nại, tố cáo, phản ánh, kiến nghị đã xử lý theo pháp luật về khiếu nại, tố cáo, tiếp công dân, xử lý phản ánh, kiến nghị.',
+        'Yêu cầu cung cấp thông tin theo pháp luật về tiếp cận thông tin; đề nghị hướng dẫn thủ tục hành chính.',
+        'Văn bản chỉ đạo, yêu cầu báo cáo của cấp trên; yêu cầu báo cáo, giải trình trong hoạt động thanh tra, kiểm tra, kiểm toán, giám sát, chất vấn.']) + '</ul>' +
+      '<p><b>Tình huống thường gặp:</b></p><ul>' + li([
+        'Vụ việc do đơn vị trực thuộc giải trình: ghi vào Danh mục của cơ quan chủ quản; đơn vị trực thuộc không báo cáo riêng.',
+        'Một yêu cầu liên quan nhiều cơ quan, đơn vị: chỉ cơ quan được yêu cầu giải trình (chủ trì) ghi.',
+        'Cùng một người yêu cầu giải trình lại hoặc bổ sung về việc đã, đang giải trình: không ghi thành vụ việc mới.',
+        'Yêu cầu gửi đến cơ quan, đơn vị ghi tại nhóm I; yêu cầu gửi đích danh cá nhân ghi tại nhóm II; mỗi yêu cầu chỉ ghi một nơi.',
+        'Vụ việc đã được đánh giá theo yêu cầu trong năm 2026: vẫn ghi, không chấm lại, dùng kết quả đã có.',
+        'Cá nhân có vụ việc đã chuyển công tác, nghỉ hưu, thôi việc: cơ quan, đơn vị cũ ghi vào Danh mục.',
+        'Chưa chắc chắn có phải ghi hay không: trao đổi với Thanh tra tỉnh (Phòng Nghiệp vụ 4) trước khi lập Danh mục.']) + '</ul></div></details>';
+  }
+  /** Mục 3: 07 câu hỏi phân loại vụ việc (Bước 2 Hướng dẫn), thu gọn. */
+  function hdPhanLoai() {
+    var r = [
+      ['Vụ việc từ năm trước chưa được đánh giá, chuyển sang năm nay?', 'Loại (7)', 'Có'],
+      ['Yêu cầu không đáp ứng điều kiện giải trình theo quy định?', 'Loại (1), ghi rõ lý do', 'Không'],
+      ['Đã hoàn tất giải trình và đã được đánh giá theo yêu cầu của cơ quan, tổ chức, cá nhân có thẩm quyền?', 'Loại (3)', 'Dùng điểm đã có'],
+      ['Đã hoàn tất giải trình nhưng chưa được đánh giá theo yêu cầu?', 'Loại (2)', 'Có'],
+      ['Chưa hoàn thành giải trình nhưng còn trong thời hạn giải trình?', 'Loại (6), chuyển sang năm 2027', 'Không'],
+      ['Đã quá hạn; đã thực hiện một phần việc giải trình nhưng chưa hoàn thành?', 'Loại (4)', 'Có'],
+      ['Đã quá hạn mà không ban hành văn bản giải trình và không tổ chức giải trình trực tiếp?', 'Loại (5)', 'Không chấm, tính "Không đạt"']];
+    return '<details class="hd"><summary>Cách xác định loại vụ việc (07 câu hỏi)</summary><div>' +
+      '<p>Căn cứ tình trạng giải trình đến hết ngày 14/12/2026, trả lời lần lượt và dừng ở câu đầu tiên có câu trả lời "Đúng":</p>' +
+      '<table class="bang-hd"><thead><tr><th>TT</th><th>Câu hỏi</th><th>Xếp loại</th><th>Chấm điểm</th></tr></thead><tbody>' +
+      r.map(function (x, i) { return '<tr><td>' + (i + 1) + '</td><td>' + x[0] + '</td><td><b>' + x[1] + '</b></td><td>' + x[2] + '</td></tr>'; }).join('') + '</tbody></table>' +
+      '<p>Loại (1) và loại (6) không tính vào tổng số vụ việc phải giải trình. Chỉ loại (2), (4), (7) phải chấm điểm, lập phiếu chấm điểm mới.</p></div></details>';
+  }
+
   // ---------------- Dựng trang ----------------
   function render() {
     $('#tenDonVi').textContent = hs.donVi.ten;
@@ -118,17 +166,21 @@
 
     h += '<div class="card"><h2>2. Kết quả rà soát vụ việc, yêu cầu giải trình</h2>' +
       '<p class="muted"><b>Bắt buộc</b> rà soát toàn bộ các vụ việc, yêu cầu giải trình phát sinh trong thời kỳ ' + esc(String(hs.kySoLieu).replace(' - ', ' đến hết ngày ')) +
-      ' và vụ việc từ năm trước chưa đánh giá chuyển sang. Đánh dấu các nguồn thông tin đã rà soát:</p><div class="nguon">' +
-      GT_NGUON.map(function (n) { return '<label><input type="checkbox" data-nguon="' + n.k + '"' + (k.nguon[n.k] ? ' checked' : '') + dis() + '> ' + esc(n.t) + '</label>'; }).join('') + '</div>' +
+      ' và vụ việc từ năm trước chưa đánh giá chuyển sang, theo 03 bước dưới đây.</p>' +
+      '<div class="buoc">Bước 1. Rà soát các nguồn thông tin <span class="muted">(đánh dấu nguồn đã rà soát)</span></div><div class="nguon">' +
+      GT_NGUON.map(function (n) { return '<label><input type="checkbox" data-nguon="' + n.k + '"' + (k.nguon[n.k] ? ' checked' : '') + dis() + '><span>' + esc(n.t) +
+        '<span class="goi-y">' + esc(GOI_Y_NGUON[n.k] || '') + '</span></span></label>'; }).join('') + '</div>' +
+      '<div class="buoc">Bước 2. Xác định yêu cầu phải ghi vào Danh mục <span class="muted">(trả lời 03 câu hỏi với từng yêu cầu tìm được)</span></div>' + hdXacDinh() +
+      '<div class="buoc">Bước 3. Kết luận</div>' +
       '<div class="chon">' +
       '<label class="' + (k.ketQua === 'KHONG' ? 'on' : '') + '"><input type="radio" name="kq" value="KHONG"' + (k.ketQua === 'KHONG' ? ' checked' : '') + dis() + '><span><b>Không có vụ việc phải đánh giá</b><br>' +
-      '<span class="muted">Không phát sinh vụ việc, yêu cầu giải trình; hoặc chỉ có vụ việc thuộc các loại sau:' + dsLoai([1, 6]) + '</span>' + lkMau('KHONG') + '</span></label>' +
+      '<span class="muted">Không phát sinh vụ việc, yêu cầu giải trình; hoặc chỉ có vụ việc thuộc các loại sau:' + dsLoai([1, 6]) + '</span><span class="tiep">Việc tiếp theo: ghi vụ việc loại (1), (6) (nếu có) vào mục 3; lập Mẫu số 03, Mẫu số 04 và báo cáo; không chấm điểm, không xếp loại.</span>' + lkMau('KHONG') + '</span></label>' +
       '<label class="' + (k.ketQua === 'CO' ? 'on' : '') + '"><input type="radio" name="kq" value="CO"' + (k.ketQua === 'CO' ? ' checked' : '') + dis() + '><span><b>Có vụ việc phải đánh giá</b><br>' +
-      '<span class="muted">Có ít nhất một vụ việc thuộc các loại sau:' + dsLoai([2, 3, 4, 5, 7]) + '</span>' + lkMau('CO') + '</span></label></div>' +
+      '<span class="muted">Có ít nhất một vụ việc thuộc các loại sau:' + dsLoai([2, 3, 4, 5, 7]) + '</span><span class="tiep">Việc tiếp theo: ghi toàn bộ vụ việc vào mục 3; chấm điểm vụ việc loại (2), (4), (7); tải tài liệu kiểm chứng; lập báo cáo.</span>' + lkMau('CO') + '</span></label></div>' +
       (laVpub() ? '<p class="muted" style="margin:6px 0 0">Lựa chọn này tính chung cho vụ việc của Văn phòng UBND tỉnh và vụ việc của UBND tỉnh, Chủ tịch UBND tỉnh (nhóm III mục 3).</p>' : '') +
       '<div id="huongDanKq"></div></div>';
 
-    h += '<div class="card"><h2>3. Danh mục vụ việc, yêu cầu giải trình (Mẫu số 04)</h2><div id="dmHd"></div>' +
+    h += '<div class="card"><h2>3. Danh mục vụ việc, yêu cầu giải trình (Mẫu số 04)</h2>' + hdPhanLoai() + '<div id="dmHd"></div>' +
       '<div class="nhom2">I. Vụ việc cơ quan, tổ chức, đơn vị phải giải trình</div><div id="dsI"></div>' +
       (hs.duocSua ? '<button class="btn vien nho" type="button" data-them="I">+ Thêm vụ việc của cơ quan, đơn vị</button>' : '') +
       hdMau('Biểu mẫu cho vụ việc của cơ quan, đơn vị', [
@@ -240,7 +292,8 @@
         v.ubt && caNhan ? 'Ví dụ: Nguyễn Văn A, Chủ tịch UBND tỉnh' : '') +
       (caNhan ? inp('noiCongTac', 'Cơ quan, đơn vị nơi cá nhân công tác', 200) : '') +
       '<div class="rong"><label>Loại vụ việc <span class="req">*</span></label><select data-vv="loai"' + d + '><option value="">-- Chọn loại vụ việc --</option>' +
-      GT_LOAI.map(function (x) { return '<option value="' + x.v + '"' + (l && l.v === x.v ? ' selected' : '') + '>(' + x.v + ') ' + esc(x.t) + '</option>'; }).join('') + '</select></div>';
+      GT_LOAI.map(function (x) { return '<option value="' + x.v + '"' + (l && l.v === x.v ? ' selected' : '') + '>(' + x.v + ') ' + esc(x.t) + '</option>'; }).join('') + '</select>' +
+      (l ? '' : '<div class="goi-y">Chưa rõ loại: xem "Cách xác định loại vụ việc (07 câu hỏi)" ở đầu mục 3.</div>') + '</div>';
     if (l && l.tinh) {
       if (!v.boTieuChi) v.boTieuChi = '968';   // mặc định Bộ tiêu chí tại Quyết định số 968/QĐ-TTCP
       var bo = GT_BO_TIEU_CHI, chon = bo.filter(function (x) { return x.k === v.boTieuChi; })[0];
