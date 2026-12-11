@@ -130,23 +130,6 @@
         'Vụ việc đã được đánh giá theo yêu cầu trong năm 2026: vẫn ghi, không chấm lại, dùng kết quả đã có.',
         'Cá nhân có vụ việc đã chuyển công tác, nghỉ hưu, thôi việc: cơ quan, đơn vị cũ ghi vào Danh mục.']) + '</ul></div></details>';
   }
-  /** Mục 3: 07 câu hỏi phân loại vụ việc (Bước 2 Hướng dẫn), thu gọn. */
-  function hdPhanLoai() {
-    var r = [
-      ['Vụ việc từ năm trước chưa được đánh giá, chuyển sang năm nay?', 'Loại (7)', 'Có'],
-      ['Yêu cầu không đáp ứng điều kiện giải trình theo quy định?', 'Loại (1), ghi rõ lý do', 'Không'],
-      ['Đã hoàn tất giải trình và đã được đánh giá theo yêu cầu của cơ quan, tổ chức, cá nhân có thẩm quyền?', 'Loại (3)', 'Dùng điểm đã có'],
-      ['Đã hoàn tất giải trình nhưng chưa được đánh giá theo yêu cầu?', 'Loại (2)', 'Có'],
-      ['Chưa hoàn thành giải trình nhưng còn trong thời hạn giải trình?', 'Loại (6), chuyển sang năm 2027', 'Không'],
-      ['Đã quá hạn; đã thực hiện một phần việc giải trình nhưng chưa hoàn thành?', 'Loại (4)', 'Có'],
-      ['Đã quá hạn mà không ban hành văn bản giải trình và không tổ chức giải trình trực tiếp?', 'Loại (5)', 'Không chấm, tính "Không đạt"']];
-    return '<details class="hd"><summary>Cách xác định loại vụ việc (07 câu hỏi)</summary><div>' +
-      '<p>Căn cứ tình trạng giải trình đến hết ngày 14/12/2026, trả lời lần lượt và dừng ở câu đầu tiên có câu trả lời "Đúng":</p>' +
-      '<table class="bang-hd"><thead><tr><th>TT</th><th>Câu hỏi</th><th>Xếp loại</th><th>Chấm điểm</th></tr></thead><tbody>' +
-      r.map(function (x, i) { return '<tr><td>' + (i + 1) + '</td><td>' + x[0] + '</td><td><b>' + x[1] + '</b></td><td>' + x[2] + '</td></tr>'; }).join('') + '</tbody></table>' +
-      '<p>Loại (1) và loại (6) không tính vào tổng số vụ việc phải giải trình. Chỉ loại (2), (4), (7) phải chấm điểm, lập phiếu chấm điểm mới.</p></div></details>';
-  }
-
   // ---------------- Dựng trang ----------------
   function render() {
     $('#tenDonVi').textContent = hs.donVi.ten;
@@ -179,7 +162,7 @@
       (laVpub() ? '<p class="muted" style="margin:6px 0 0">Lựa chọn này tính chung cho vụ việc của Văn phòng UBND tỉnh và vụ việc của UBND tỉnh, Chủ tịch UBND tỉnh (nhóm III mục 3).</p>' : '') +
       '<div id="huongDanKq"></div></div>';
 
-    h += '<div class="card"><h2>3. Danh mục vụ việc, yêu cầu giải trình (Mẫu số 04)</h2>' + hdPhanLoai() + '<div id="dmHd"></div>' +
+    h += '<div class="card"><h2>3. Danh mục vụ việc, yêu cầu giải trình (Mẫu số 04)</h2><div id="dmHd"></div>' +
       '<div class="nhom2">I. Vụ việc cơ quan, tổ chức, đơn vị phải giải trình</div><div id="dsI"></div>' +
       (hs.duocSua ? '<button class="btn vien nho" type="button" data-them="I">+ Thêm vụ việc của cơ quan, đơn vị</button>' : '') +
       hdMau('Biểu mẫu cho vụ việc của cơ quan, đơn vị', [
@@ -292,7 +275,8 @@
       (caNhan ? inp('noiCongTac', 'Cơ quan, đơn vị nơi cá nhân công tác', 200) : '') +
       '<div class="rong"><label>Loại vụ việc <span class="req">*</span></label><select data-vv="loai"' + d + '><option value="">-- Chọn loại vụ việc --</option>' +
       GT_LOAI.map(function (x) { return '<option value="' + x.v + '"' + (l && l.v === x.v ? ' selected' : '') + '>(' + x.v + ') ' + esc(x.t) + '</option>'; }).join('') + '</select>' +
-      (l ? '' : '<div class="goi-y">Chưa rõ loại: xem "Cách xác định loại vụ việc (07 câu hỏi)" ở đầu mục 3.</div>') + '</div>';
+      '<div class="goi-y">Vụ việc từ năm trước chưa đánh giá chuyển sang: chọn loại (7). Vụ việc đã quá thời hạn giải trình: đã thực hiện một phần việc giải trình thì chọn loại (4); ' +
+      'không ban hành văn bản giải trình và không tổ chức giải trình trực tiếp thì chọn loại (5).</div></div>';
     if (l && l.tinh) {
       if (!v.boTieuChi) v.boTieuChi = '968';   // mặc định Bộ tiêu chí tại Quyết định số 968/QĐ-TTCP
       var bo = GT_BO_TIEU_CHI, chon = bo.filter(function (x) { return x.k === v.boTieuChi; })[0];
