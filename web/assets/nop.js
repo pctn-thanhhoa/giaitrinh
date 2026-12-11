@@ -152,7 +152,7 @@
       '<div class="buoc">Bước 1. Rà soát các nguồn thông tin <span class="muted">(đánh dấu nguồn đã rà soát)</span></div><div class="nguon">' +
       GT_NGUON.map(function (n) { return '<label><input type="checkbox" data-nguon="' + n.k + '"' + (k.nguon[n.k] ? ' checked' : '') + dis() + '><span>' + esc(n.t) +
         '<span class="goi-y">' + esc(GOI_Y_NGUON[n.k] || '') + '</span></span></label>'; }).join('') + '</div>' +
-      '<div class="buoc">Bước 2. Xác định yêu cầu phải ghi vào Danh mục <span class="muted">(yêu cầu phải thống kê khi đáp ứng đủ 03 điều kiện sau)</span></div>' + hdXacDinh() +
+      '<div class="buoc">Bước 2. Xác định yêu cầu phải ghi vào Danh mục <span class="muted">(yêu cầu phải thống kê khi <span style="color:#dc2626">cùng đáp ứng đủ</span> 03 điều kiện sau)</span></div>' + hdXacDinh() +
       '<div class="buoc">Bước 3. Kết luận</div>' +
       '<div class="chon">' +
       '<label class="' + (k.ketQua === 'KHONG' ? 'on' : '') + '"><input type="radio" name="kq" value="KHONG"' + (k.ketQua === 'KHONG' ? ' checked' : '') + dis() + '><span><b>Không có vụ việc phải đánh giá</b><br>' +
