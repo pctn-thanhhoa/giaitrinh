@@ -388,10 +388,11 @@
     if (v.maSo) h += '<div data-tep="' + esc(v.maSo) + '">' + tepHtml((hs.files || {})[v.maSo] || []) + '</div>';
     var ghi = '<p class="muted">Có thể gộp toàn bộ hồ sơ của vụ việc vào một tệp PDF (loại "Hồ sơ vụ việc / tài liệu dùng cho nhiều tiêu chí"); không bắt buộc tách theo từng tiêu chí.' +
       (v.maSo ? '' : ' Vụ việc chưa có mã số: tệp đã chọn được tải lên ngay sau khi bấm "Gửi dữ liệu".') + '</p>';
+    var nhac = '<div class="goi-y" style="margin-top:4px">Sau khi chọn tệp, ghi loại tệp và tên tài liệu (tên loại, số, ngày, cơ quan ban hành) cho từng tệp, ví dụ: Văn bản giải trình số 1250/SOA-VP ngày 12/8/2026 của Sở A; rồi bấm "Tải lên".</div>';
     if (hs.duocSua) h += ghi +
-      '<div class="up"><div><label>Chọn một hoặc nhiều tệp PDF</label><input type="file" accept="application/pdf,.pdf" multiple data-chon="' + esc(k) + '"></div></div>' +
+      '<div class="up"><div><label>Chọn một hoặc nhiều tệp PDF</label><input type="file" accept="application/pdf,.pdf" multiple data-chon="' + esc(k) + '">' + nhac + '</div></div>' +
       '<div data-cho="' + esc(k) + '">' + choHtml(k) + '</div>';
-    else if (MAU) h += ghi + '<div class="up"><div><label>Chọn một hoặc nhiều tệp PDF</label><input type="file" disabled></div></div>' +
+    else if (MAU) h += ghi + '<div class="up"><div><label>Chọn một hoặc nhiều tệp PDF</label><input type="file" disabled>' + nhac + '</div></div>' +
       '<p class="muted"><i>Trang mẫu chỉ để xem. Trên trang của đơn vị: chấm điểm, bấm "Tải phiếu chấm điểm (Word) để ký", ký rồi chuyển sang PDF; chọn tệp phiếu và tài liệu kiểm chứng tại ô này, ghi tên tài liệu, bấm "Tải lên".</i></p>';
     return h + '</div>';
   }
