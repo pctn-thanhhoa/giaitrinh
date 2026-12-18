@@ -345,70 +345,16 @@ window.GT_MAU = {
      "moTa": "Phiếu chấm điểm Mẫu TT-03 (đã ký)",
      "thoiGian": "18/12/2026 09:05",
      "url": "mau/GT26.SOA.001-PHIEU.pdf",
-     "kb": 378
+     "kb": 379
     },
     {
      "fileId": "mau-GT26.SOA.001-CHUNG.pdf",
      "ten": "GT26.SOA.001-CHUNG.pdf",
      "loaiTep": "CHUNG",
-     "moTa": "Văn bản số 102/CV-X ngày 15/7/2026 của Công ty TNHH X yêu cầu giải trình (có dấu đến, bút phê giao nhiệm vụ)",
+     "moTa": "Văn bản số 102/CV-X ngày 15/7/2026 yêu cầu giải trình (có dấu đến, bút phê giao nhiệm vụ); Thông báo tiếp nhận số 85/TB-SOA ngày 20/7/2026; Thông báo số 96/TB-SOA ngày 03/8/2026 gia hạn thời hạn giải trình; Văn bản giải trình số 1250/SOA-VP ngày 12/8/2026",
      "thoiGian": "18/12/2026 09:12",
      "url": "mau/GT26.SOA.001-CHUNG.pdf",
-     "kb": 360
-    },
-    {
-     "fileId": "mau-GT26.SOA.001-A.1.pdf",
-     "ten": "GT26.SOA.001-A.1.pdf",
-     "loaiTep": "A.1",
-     "moTa": "Văn bản giải trình số 1250/SOA-VP ngày 12/8/2026 của Sở A",
-     "thoiGian": "18/12/2026 09:20",
-     "url": "mau/GT26.SOA.001-A.1.pdf",
-     "kb": 351
-    },
-    {
-     "fileId": "mau-GT26.SOA.001-A.3.pdf",
-     "ten": "GT26.SOA.001-A.3.pdf",
-     "loaiTep": "A.3",
-     "moTa": "Sổ theo dõi yêu cầu giải trình năm 2026 (trích trang 3); Thông báo số 96/TB-SOA ngày 03/8/2026 gia hạn thời hạn giải trình",
-     "thoiGian": "18/12/2026 09:31",
-     "url": "mau/GT26.SOA.001-A.3.pdf",
-     "kb": 360
-    },
-    {
-     "fileId": "mau-GT26.SOA.001-B.1.pdf",
-     "ten": "GT26.SOA.001-B.1.pdf",
-     "loaiTep": "B.1",
-     "moTa": "Thông báo tiếp nhận yêu cầu giải trình số 85/TB-SOA ngày 20/7/2026",
-     "thoiGian": "18/12/2026 09:40",
-     "url": "mau/GT26.SOA.001-B.1.pdf",
-     "kb": 339
-    },
-    {
-     "fileId": "mau-GT26.SOA.001-B.5.pdf",
-     "ten": "GT26.SOA.001-B.5.pdf",
-     "loaiTep": "B.5",
-     "moTa": "Phiếu theo dõi phát hành Văn bản số 1250/SOA-VP (ký ngày 12/8/2026, gửi ngày 18/8/2026)",
-     "thoiGian": "18/12/2026 09:52",
-     "url": "mau/GT26.SOA.001-B.5.pdf",
-     "kb": 283
-    },
-    {
-     "fileId": "mau-GT26.SOA.001-C.1.pdf",
-     "ten": "GT26.SOA.001-C.1.pdf",
-     "loaiTep": "C.1",
-     "moTa": "Văn bản số 1188/SOA-VP ngày 31/7/2026 cung cấp thông tin, tài liệu cho Công ty TNHH X",
-     "thoiGian": "18/12/2026 10:03",
-     "url": "mau/GT26.SOA.001-C.1.pdf",
-     "kb": 348
-    },
-    {
-     "fileId": "mau-GT26.SOA.001-D.3.pdf",
-     "ten": "GT26.SOA.001-D.3.pdf",
-     "loaiTep": "D.3",
-     "moTa": "Văn bản số 130/CV-X ngày 25/8/2026 của Công ty TNHH X thống nhất nội dung giải trình",
-     "thoiGian": "18/12/2026 10:15",
-     "url": "mau/GT26.SOA.001-D.3.pdf",
-     "kb": 353
+     "kb": 390
     }
    ],
    "GT26.SOA.002": [
@@ -417,7 +363,7 @@ window.GT_MAU = {
      "ten": "GT26.SOA.002-PHIEU.pdf",
      "loaiTep": "PHIEU",
      "moTa": "Phiếu chấm điểm Mẫu TT-03 (đã ký)",
-     "thoiGian": "18/12/2026 09:05",
+     "thoiGian": "18/12/2026 09:20",
      "url": "mau/GT26.SOA.002-PHIEU.pdf",
      "kb": 378
     },
@@ -426,7 +372,7 @@ window.GT_MAU = {
      "ten": "GT26.SOA.002-CHUNG.pdf",
      "loaiTep": "CHUNG",
      "moTa": "Văn bản số 45/CV-Z ngày 04/9/2026 yêu cầu giải trình; Thông báo tiếp nhận số 124/TB-SOA ngày 21/9/2026; Văn bản giải trình số 1620/SOA-HCTH ngày 20/10/2026",
-     "thoiGian": "18/12/2026 09:12",
+     "thoiGian": "18/12/2026 09:31",
      "url": "mau/GT26.SOA.002-CHUNG.pdf",
      "kb": 367
     }
@@ -437,7 +383,7 @@ window.GT_MAU = {
      "ten": "GT26.SOA.003-CHUNG.pdf",
      "loaiTep": "CHUNG",
      "moTa": "Thông báo số 120/TB-SOA ngày 18/9/2026 về kết quả đánh giá theo yêu cầu (78,00 điểm, \"Đạt\")",
-     "thoiGian": "18/12/2026 09:20",
+     "thoiGian": "18/12/2026 09:40",
      "url": "mau/GT26.SOA.003-CHUNG.pdf",
      "kb": 357
     }
@@ -448,7 +394,7 @@ window.GT_MAU = {
      "ten": "GT26.SOA.004-PHIEU.pdf",
      "loaiTep": "PHIEU",
      "moTa": "Phiếu chấm điểm Mẫu TT-03 (đã ký)",
-     "thoiGian": "18/12/2026 09:31",
+     "thoiGian": "18/12/2026 09:52",
      "url": "mau/GT26.SOA.004-PHIEU.pdf",
      "kb": 376
     },
@@ -457,7 +403,7 @@ window.GT_MAU = {
      "ten": "GT26.SOA.004-CHUNG.pdf",
      "loaiTep": "CHUNG",
      "moTa": "Văn bản số 210/BQLDA ngày 01/10/2026 yêu cầu giải trình; Thông báo tiếp nhận số 135/TB-SOA ngày 07/10/2026; Báo cáo số 48/BC-NV1 ngày 14/12/2026 về tiến độ xử lý",
-     "thoiGian": "18/12/2026 09:40",
+     "thoiGian": "18/12/2026 10:03",
      "url": "mau/GT26.SOA.004-CHUNG.pdf",
      "kb": 375
     }
@@ -468,7 +414,7 @@ window.GT_MAU = {
      "ten": "GT26.SOA.008-PHIEU.pdf",
      "loaiTep": "PHIEU",
      "moTa": "Phiếu chấm điểm Mẫu TT-03 (đã ký)",
-     "thoiGian": "18/12/2026 09:52",
+     "thoiGian": "18/12/2026 10:15",
      "url": "mau/GT26.SOA.008-PHIEU.pdf",
      "kb": 377
     },
@@ -477,7 +423,7 @@ window.GT_MAU = {
      "ten": "GT26.SOA.008-CHUNG.pdf",
      "loaiTep": "CHUNG",
      "moTa": "Văn bản số 15/CĐCS ngày 05/12/2025 yêu cầu giải trình; Thông báo tiếp nhận số 152/TB-SOA ngày 12/12/2025; Văn bản giải trình số 85/SOA-VP ngày 20/01/2026",
-     "thoiGian": "18/12/2026 10:03",
+     "thoiGian": "18/12/2026 09:05",
      "url": "mau/GT26.SOA.008-CHUNG.pdf",
      "kb": 370
     }
@@ -488,7 +434,7 @@ window.GT_MAU = {
      "ten": "GT26.SOA.009-PHIEU.pdf",
      "loaiTep": "PHIEU",
      "moTa": "Phiếu chấm điểm Mẫu TT-01 (đã ký)",
-     "thoiGian": "18/12/2026 10:15",
+     "thoiGian": "18/12/2026 09:12",
      "url": "mau/GT26.SOA.009-PHIEU.pdf",
      "kb": 375
     },
@@ -497,7 +443,7 @@ window.GT_MAU = {
      "ten": "GT26.SOA.009-CHUNG.pdf",
      "loaiTep": "CHUNG",
      "moTa": "Văn bản ghi nhận yêu cầu giải trình trực tiếp ngày 02/6/2026; Biên bản làm việc giải trình trực tiếp ngày 10/6/2026 với đơn vị M",
-     "thoiGian": "18/12/2026 09:05",
+     "thoiGian": "18/12/2026 09:20",
      "url": "mau/GT26.SOA.009-CHUNG.pdf",
      "kb": 294
     }
@@ -508,7 +454,7 @@ window.GT_MAU = {
      "ten": "GT26.SOA.010-PHIEU.pdf",
      "loaiTep": "PHIEU",
      "moTa": "Phiếu chấm điểm Mẫu TT-01 (đã ký)",
-     "thoiGian": "18/12/2026 09:12",
+     "thoiGian": "18/12/2026 09:31",
      "url": "mau/GT26.SOA.010-PHIEU.pdf",
      "kb": 376
     },
@@ -517,7 +463,7 @@ window.GT_MAU = {
      "ten": "GT26.SOA.010-CHUNG.pdf",
      "loaiTep": "CHUNG",
      "moTa": "Văn bản số 30/HTX ngày 14/10/2026 yêu cầu giải trình; Thông báo tiếp nhận số 27/TB-KHTC ngày 30/10/2026",
-     "thoiGian": "18/12/2026 09:20",
+     "thoiGian": "18/12/2026 09:40",
      "url": "mau/GT26.SOA.010-CHUNG.pdf",
      "kb": 362
     }
@@ -528,7 +474,7 @@ window.GT_MAU = {
      "ten": "GT26.SOA.011-PHIEU.pdf",
      "loaiTep": "PHIEU",
      "moTa": "Phiếu chấm điểm Mẫu số 06 (đã ký)",
-     "thoiGian": "18/12/2026 09:31",
+     "thoiGian": "18/12/2026 09:52",
      "url": "mau/GT26.SOA.011-PHIEU.pdf",
      "kb": 323
     },
@@ -537,7 +483,7 @@ window.GT_MAU = {
      "ten": "GT26.SOA.011-CHUNG.pdf",
      "loaiTep": "CHUNG",
      "moTa": "Văn bản số 77/CV-K ngày 04/9/2026 yêu cầu giải trình; Công văn số 1480/SOA-QLG ngày 25/9/2026 gửi kèm Bản giải trình ngày 24/9/2026",
-     "thoiGian": "18/12/2026 09:40",
+     "thoiGian": "18/12/2026 10:03",
      "url": "mau/GT26.SOA.011-CHUNG.pdf",
      "kb": 378
     }
@@ -548,7 +494,7 @@ window.GT_MAU = {
      "ten": "GT26.SOA-BAOCAO.pdf",
      "loaiTep": "BAOCAO",
      "moTa": "Báo cáo kết quả đánh giá (đã ký)",
-     "thoiGian": "18/12/2026 09:52",
+     "thoiGian": "18/12/2026 10:15",
      "url": "mau/GT26.SOA-BAOCAO.pdf",
      "kb": 368
     },
@@ -557,7 +503,7 @@ window.GT_MAU = {
      "ten": "GT26.SOA-MAU03.pdf",
      "loaiTep": "MAU03",
      "moTa": "Mẫu số 03 (đã ký)",
-     "thoiGian": "18/12/2026 10:03",
+     "thoiGian": "18/12/2026 09:05",
      "url": "mau/GT26.SOA-MAU03.pdf",
      "kb": 297
     },
@@ -566,7 +512,7 @@ window.GT_MAU = {
      "ten": "GT26.SOA-MAU04.pdf",
      "loaiTep": "MAU04",
      "moTa": "Mẫu số 04 (đã ký)",
-     "thoiGian": "18/12/2026 10:15",
+     "thoiGian": "18/12/2026 09:12",
      "url": "mau/GT26.SOA-MAU04.pdf",
      "kb": 322
     },
@@ -575,7 +521,7 @@ window.GT_MAU = {
      "ten": "GT26.SOA-CANHAN.pdf",
      "loaiTep": "CANHAN",
      "moTa": "Báo cáo tổng hợp của cá nhân Mẫu TT-02: Nguyễn Văn A, Trưởng phòng Kế hoạch - Tài chính",
-     "thoiGian": "18/12/2026 09:05",
+     "thoiGian": "18/12/2026 09:20",
      "url": "mau/GT26.SOA-CANHAN.pdf",
      "kb": 319
     },
@@ -584,7 +530,7 @@ window.GT_MAU = {
      "ten": "GT26.SOA-CANHAN_2.pdf",
      "loaiTep": "CANHAN",
      "moTa": "Báo cáo tổng hợp của cá nhân Mẫu TT-02: Trần Thị B, Phó Trưởng phòng Quản lý giá",
-     "thoiGian": "18/12/2026 09:12",
+     "thoiGian": "18/12/2026 09:31",
      "url": "mau/GT26.SOA-CANHAN_2.pdf",
      "kb": 315
     },
@@ -593,9 +539,9 @@ window.GT_MAU = {
      "ten": "GT26.SOA-DMKC.pdf",
      "loaiTep": "DMKC",
      "moTa": "Danh mục tài liệu kiểm chứng (đã ký)",
-     "thoiGian": "18/12/2026 09:20",
+     "thoiGian": "18/12/2026 09:40",
      "url": "mau/GT26.SOA-DMKC.pdf",
-     "kb": 308
+     "kb": 303
     }
    ]
   }
@@ -660,7 +606,7 @@ window.GT_MAU = {
      "moTa": "Báo cáo kết quả đánh giá (đã ký)",
      "thoiGian": "16/12/2026 09:05",
      "url": "mau/GT26.XAB-BAOCAO.pdf",
-     "kb": 351
+     "kb": 352
     },
     {
      "fileId": "mau-GT26.XAB-MAU03.pdf",
