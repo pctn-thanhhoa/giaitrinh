@@ -91,7 +91,6 @@
       [['mau02', 'Mẫu số 02 - Xếp loại'], ['mau03', 'Mẫu số 03 - Số liệu'], ['mau04', 'Mẫu số 04 - Danh mục vụ việc'], ['dmkc', 'Danh mục tài liệu kiểm chứng'], ['baoCao', 'Dự thảo Báo cáo của UBND tỉnh'], ['thamKhao', 'Nội dung đơn vị tự báo cáo (tham khảo)']]
         .map(function (x) { return '<button class="btn vien nho" type="button" data-xuat="' + x[0] + '">' + x[1] + '</button>'; }).join('') +
       '<button class="btn phu nho" type="button" data-chuagui="1">Danh sách đơn vị chưa gửi (Word)</button>' +
-      '<button class="btn phu nho" type="button" data-csv="1">Danh sách đơn vị chưa gửi (CSV)</button>' +
       '<button class="btn phu nho" type="button" data-ghisheet="1">Ghi bảng tiến độ, tổng hợp vào Google Sheet</button></div>' +
       '<p class="muted" style="margin:8px 0 0">Hồ sơ gửi Thanh tra Chính phủ trước ngày 25/01/2027: Báo cáo của UBND tỉnh kèm Mẫu số 02, 03, 04 và danh mục tài liệu kiểm chứng điện tử. Vụ việc do Văn phòng UBND tỉnh thống kê (của UBND tỉnh, Chủ tịch UBND tỉnh) xếp tại Phần I Mẫu số 02.</p></div>';
     h += '<div class="card"><div class="tools">' +
@@ -177,15 +176,6 @@
     }).catch(function (er) { tb(er.message, 'err'); }).then(function () { b.disabled = false; });
   }
 
-  function csvChuaGui() {
-    var ds = D.donVi.filter(function (u) { return u.trangThai !== 'Đã gửi'; });
-    var q = function (s) { return '"' + String(s == null ? '' : s).replace(/"/g, '""') + '"'; };
-    var t = '﻿' + ['TT', 'Mã', 'Cơ quan, đơn vị', 'Trạng thái', 'Đầu mối', 'Điện thoại', 'Chuyên viên theo dõi'].map(q).join(',') + '\r\n' +
-      ds.map(function (u, i) { return [i + 1, u.ma, u.ten, u.trangThai, u.dauMoi, u.dienThoai ? "'" + u.dienThoai : '', u.chuyenVien].map(q).join(','); }).join('\r\n');
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([t], { type: 'text/csv;charset=utf-8' }));
-    a.download = 'GT26_Don_vi_chua_gui.csv'; document.body.appendChild(a); a.click(); a.remove();
-  }
 
   // ---------------- Sự kiện ----------------
   function onClick(e) {
@@ -193,7 +183,6 @@
     var d = t.dataset;
     if (d.xuat) { try { GT_XUAT.xuatTinh(d.xuat, toanTinh(), tamTinh()); } catch (er) { tb(er.message, 'err'); } return; }
     if (d.chuagui) { try { GT_XUAT.xuatChuaGui({ donVi: D.donVi, luc: D.luc }); } catch (er) { tb(er.message, 'err'); } return; }
-    if (d.csv) { csvChuaGui(); return; }
     if (d.ghisheet) { t.disabled = true; tb('Đang ghi bảng TIEN_DO, TONG_HOP...'); api('qtGhiSheet', {}).then(function (r) { tb(r.message, 'ok'); }).catch(function (er) { tb(er.message, 'err'); }).then(function () { t.disabled = false; }); return; }
     if (d.xem) { window.open('nop.html?' + (DEMO ? 'demo=1&' : '') + 'qt=' + encodeURIComponent(d.xem)); return; }
     if (d.rs) { moRaSoat(d.rs); return; }
