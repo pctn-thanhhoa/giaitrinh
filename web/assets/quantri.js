@@ -179,8 +179,8 @@
   function csvChuaGui() {
     var ds = D.donVi.filter(function (u) { return u.trangThai !== 'Đã gửi'; });
     var q = function (s) { return '"' + String(s == null ? '' : s).replace(/"/g, '""') + '"'; };
-    var t = '﻿' + ['TT', 'Mã', 'Cơ quan, đơn vị', 'Trạng thái', 'Đầu mối', 'Điện thoại'].map(q).join(',') + '\r\n' +
-      ds.map(function (u, i) { return [i + 1, u.ma, u.ten, u.trangThai, u.dauMoi, u.dienThoai ? "'" + u.dienThoai : ''].map(q).join(','); }).join('\r\n');
+    var t = '﻿' + ['TT', 'Mã', 'Cơ quan, đơn vị', 'Trạng thái', 'Đầu mối', 'Điện thoại', 'Chuyên viên theo dõi'].map(q).join(',') + '\r\n' +
+      ds.map(function (u, i) { return [i + 1, u.ma, u.ten, u.trangThai, u.dauMoi, u.dienThoai ? "'" + u.dienThoai : '', u.chuyenVien].map(q).join(','); }).join('\r\n');
     var a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([t], { type: 'text/csv;charset=utf-8' }));
     a.download = 'GT26_Don_vi_chua_gui.csv'; document.body.appendChild(a); a.click(); a.remove();

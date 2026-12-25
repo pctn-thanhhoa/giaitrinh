@@ -33,7 +33,7 @@
   }
   function qtDuLieu(d) {
     return { success: true, nam: '2026', hanNop: '24/12/2026 23:59', luc: now(), vuViec: d.vv, keKhai: d.kk, files: d.files, raSoat: d.rs,
-      donVi: GT_UNITS_SEED.map(function (u) { var i = d.units[u.ma] || {}; return { ma: u.ma, ten: u.ten, loai: u.loai, nhom: u.nhom, trangThai: i.trangThai || 'Chưa gửi', nopLuc: i.nopLuc || '', dauMoi: i.dauMoi || '', chucVu: i.chucVu || '', dienThoai: i.dienThoai || '' }; }) };
+      donVi: GT_UNITS_SEED.map(function (u) { var i = d.units[u.ma] || {}; return { ma: u.ma, ten: u.ten, loai: u.loai, nhom: u.nhom, trangThai: i.trangThai || 'Chưa gửi', nopLuc: i.nopLuc || '', dauMoi: i.dauMoi || '', chucVu: i.chucVu || '', dienThoai: i.dienThoai || '', chuyenVien: 'Chuyên viên ' + (u.loai === 'SO' ? 'A' : 'B') }; }) };
   }
   function qt(d, req) {
     if (req.action === 'qtDangNhap') {
