@@ -576,6 +576,21 @@
     return D.pack(b);
   }
 
+  /** Danh sách đơn vị chưa gửi kết quả kèm chuyên viên theo dõi (A4 dọc), xếp theo tên chuyên viên rồi theo thứ tự danh mục đơn vị. */
+  function chuaGui(T) {
+    var D = tao(false), sz = 26, W = [10, 55, 35];
+    var ten = function (s) { return String(s || '').trim().split(/\s+/).pop(); };
+    var ds = (T.donVi || []).map(function (u, i) { return { u: u, i: i, cv: String(u.chuyenVien || '').trim() }; }).filter(function (a) { return a.u.trangThai !== 'Đã gửi'; });
+    ds.sort(function (a, b) { return (!a.cv - !b.cv) || ten(a.cv).localeCompare(ten(b.cv), 'vi') || a.cv.localeCompare(b.cv, 'vi') || a.i - b.i; });
+    var o = function (t, jc, b) { return D.tc([D.p(t, { sz: sz, jc: jc, b: b, before: 40, after: 40 })], 0, { v: 'center' }); };
+    var rows = [D.tr([o('TT', 'center', true), o('Cơ quan, đơn vị', 'center', true), o('Chuyên viên theo dõi', 'center', true)], true)];
+    ds.forEach(function (a, i) { rows.push(D.tr([o(String(i + 1), 'center'), o(tenCq(a.u)), o(a.cv || 'Chưa phân công')])); });
+    return D.pack(D.p('DANH SÁCH CƠ QUAN, ĐƠN VỊ CHƯA GỬI KẾT QUẢ ĐÁNH GIÁ', { jc: 'center', b: true }) +
+      D.p('HIỆU QUẢ THỰC HIỆN TRÁCH NHIỆM GIẢI TRÌNH NĂM ' + GT_NAM, { jc: 'center', b: true }) +
+      D.p('(' + (T.luc ? 'Số liệu lúc ' + T.luc + '; ' : '') + 'còn ' + ds.length + '/' + (T.donVi || []).length + ' đơn vị chưa gửi)', { jc: 'center', i: true, before: 60, after: 160 }) +
+      D.tbl(W, rows, true) + D.p(''));
+  }
+
   function taiVe(bytes, ten) {
     var a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }));
@@ -591,6 +606,7 @@
   var api = { _tao: tao, _datMau: function (m) { KM = m || null; }, phieu: phieu, tt02: tt02, hsTinh: hsTinh, tinh: function (loai, T) { return TINH_LOAI[loai][0](T); },
     /** Xuất biểu toàn tỉnh; tamTinh: còn đơn vị chưa chốt kết quả rà soát thì tên tệp ghi "tam_tinh". */
     xuatTinh: function (loai, T, tamTinh) { taiVe(TINH_LOAI[loai][0](T), 'GT' + String(GT_NAM).slice(-2) + '_Thanh_Hoa_' + TINH_LOAI[loai][1] + (tamTinh ? '_tam_tinh' : '')); },
+    chuaGui: chuaGui, xuatChuaGui: function (T) { taiVe(chuaGui(T), 'GT' + String(GT_NAM).slice(-2) + '_Don_vi_chua_gui'); },
     xuat: function (loai, hs, doiTuong) {
     var goc = 'GT' + String(GT_NAM).slice(-2) + '.' + hs.donVi.ma;
     if (loai === 'phieu') return taiVe(phieu(hs, doiTuong), (doiTuong.maSo || goc) + '_Phieu_cham_diem');
