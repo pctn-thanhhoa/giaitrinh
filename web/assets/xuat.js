@@ -576,19 +576,19 @@
     return D.pack(b);
   }
 
-  /** Danh sách đơn vị chưa gửi kết quả kèm chuyên viên theo dõi (A4 dọc), xếp theo tên chuyên viên rồi theo thứ tự danh mục đơn vị. */
-  function chuaGui(T) {
-    var D = tao(false), sz = 26, W = [10, 55, 35];
-    var ten = function (s) { return String(s || '').trim().split(/\s+/).pop(); };
-    var ds = (T.donVi || []).map(function (u, i) { return { u: u, i: i, cv: String(u.chuyenVien || '').trim() }; }).filter(function (a) { return a.u.trangThai !== 'Đã gửi'; });
+  /** Đơn vị chưa gửi đủ hồ sơ: chưa gửi dữ liệu, hoặc đã gửi nhưng chưa tải tệp nào lên mục 7 (báo cáo, biểu mẫu đã ký; mã DON_VI).
+   * T = { donVi, files }. Xếp theo tên (chữ cuối) của chuyên viên theo dõi; chưa phân công xếp cuối. Dựng PDF ở ds-pdf.js. */
+  function dsChuaGui(T) {
+    var ten = function (s) { return s.split(/\s+/).pop(); }, dv = T.donVi || [], dem = { chuaGui: 0, dangNhap: 0, chuaTai: 0 };
+    var NHAN = { chuaGui: 'Chưa gửi', dangNhap: 'Đang nhập, chưa gửi', chuaTai: 'Đã gửi, chưa tải tệp đã ký (mục 7)' };
+    var ds = dv.map(function (u, i) {
+      var tep = ((T.files || {})[u.ma] || {}).DON_VI || [];
+      return { u: u, i: i, cv: String(u.chuyenVien || '').trim(), k: u.trangThai === 'Đang nhập' ? 'dangNhap' : u.trangThai !== 'Đã gửi' ? 'chuaGui' : tep.length ? '' : 'chuaTai' };
+    }).filter(function (a) { return a.k; });
     ds.sort(function (a, b) { return (!a.cv - !b.cv) || ten(a.cv).localeCompare(ten(b.cv), 'vi') || a.cv.localeCompare(b.cv, 'vi') || a.i - b.i; });
-    var o = function (t, jc, b) { return D.tc([D.p(t, { sz: sz, jc: jc, b: b, before: 40, after: 40 })], 0, { v: 'center' }); };
-    var rows = [D.tr([o('TT', 'center', true), o('Cơ quan, đơn vị', 'center', true), o('Chuyên viên theo dõi', 'center', true)], true)];
-    ds.forEach(function (a, i) { rows.push(D.tr([o(String(i + 1), 'center'), o(tenCq(a.u)), o(a.cv || 'Chưa phân công')])); });
-    return D.pack(D.p('DANH SÁCH CƠ QUAN, ĐƠN VỊ CHƯA GỬI KẾT QUẢ ĐÁNH GIÁ', { jc: 'center', b: true }) +
-      D.p('HIỆU QUẢ THỰC HIỆN TRÁCH NHIỆM GIẢI TRÌNH NĂM ' + GT_NAM, { jc: 'center', b: true }) +
-      D.p('(' + (T.luc ? 'Số liệu lúc ' + T.luc + '; ' : '') + 'còn ' + ds.length + '/' + (T.donVi || []).length + ' đơn vị chưa gửi)', { jc: 'center', i: true, before: 60, after: 160 }) +
-      D.tbl(W, rows, true) + D.p(''));
+    ds.forEach(function (a) { dem[a.k]++; });
+    return { tong: dv.length, chuaGui: dem.chuaGui, dangNhap: dem.dangNhap, chuaTai: dem.chuaTai,
+      dong: ds.map(function (a) { return { ten: tenCq(a.u), trangThai: NHAN[a.k], chuyenVien: a.cv || 'Chưa phân công' }; }) };
   }
 
   function taiVe(bytes, ten) {
@@ -606,7 +606,7 @@
   var api = { _tao: tao, _datMau: function (m) { KM = m || null; }, phieu: phieu, tt02: tt02, hsTinh: hsTinh, tinh: function (loai, T) { return TINH_LOAI[loai][0](T); },
     /** Xuất biểu toàn tỉnh; tamTinh: còn đơn vị chưa chốt kết quả rà soát thì tên tệp ghi "tam_tinh". */
     xuatTinh: function (loai, T, tamTinh) { taiVe(TINH_LOAI[loai][0](T), 'GT' + String(GT_NAM).slice(-2) + '_Thanh_Hoa_' + TINH_LOAI[loai][1] + (tamTinh ? '_tam_tinh' : '')); },
-    chuaGui: chuaGui, xuatChuaGui: function (T) { taiVe(chuaGui(T), 'GT' + String(GT_NAM).slice(-2) + '_Don_vi_chua_gui'); },
+    dsChuaGui: dsChuaGui,
     xuat: function (loai, hs, doiTuong) {
     var goc = 'GT' + String(GT_NAM).slice(-2) + '.' + hs.donVi.ma;
     if (loai === 'phieu') return taiVe(phieu(hs, doiTuong), (doiTuong.maSo || goc) + '_Phieu_cham_diem');

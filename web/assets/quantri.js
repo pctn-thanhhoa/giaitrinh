@@ -90,7 +90,7 @@
     h += '<div class="card"><h2>Xuất biểu tổng hợp toàn tỉnh (Word)</h2><div class="tools">' +
       [['mau02', 'Mẫu số 02 - Xếp loại'], ['mau03', 'Mẫu số 03 - Số liệu'], ['mau04', 'Mẫu số 04 - Danh mục vụ việc'], ['dmkc', 'Danh mục tài liệu kiểm chứng'], ['baoCao', 'Dự thảo Báo cáo của UBND tỉnh'], ['thamKhao', 'Nội dung đơn vị tự báo cáo (tham khảo)']]
         .map(function (x) { return '<button class="btn vien nho" type="button" data-xuat="' + x[0] + '">' + x[1] + '</button>'; }).join('') +
-      '<button class="btn phu nho" type="button" data-chuagui="1">Danh sách đơn vị chưa gửi (Word)</button>' +
+      '<button class="btn phu nho" type="button" data-chuagui="1">Xuất Danh sách đơn vị chưa gửi</button>' +
       '<button class="btn phu nho" type="button" data-ghisheet="1">Ghi bảng tiến độ, tổng hợp vào Google Sheet</button></div>' +
       '<p class="muted" style="margin:8px 0 0">Hồ sơ gửi Thanh tra Chính phủ trước ngày 25/01/2027: Báo cáo của UBND tỉnh kèm Mẫu số 02, 03, 04 và danh mục tài liệu kiểm chứng điện tử. Vụ việc do Văn phòng UBND tỉnh thống kê (của UBND tỉnh, Chủ tịch UBND tỉnh) xếp tại Phần I Mẫu số 02.</p></div>';
     h += '<div class="card"><div class="tools">' +
@@ -176,13 +176,26 @@
     }).catch(function (er) { tb(er.message, 'err'); }).then(function () { b.disabled = false; });
   }
 
+  /** Xuất PDF danh sách đơn vị chưa gửi, đơn vị đã gửi nhưng chưa tải tệp đã ký ở mục 7; theo số liệu mới nhất trên máy chủ. */
+  function xuatChuaGui(b) {
+    b.disabled = true; tb('Đang lấy số liệu mới nhất...');
+    api('qtDuLieu', {}).then(function (r) {
+      nhan(r);
+      var ds = GT_XUAT.dsChuaGui(D);
+      if (!ds.dong.length) { tb('Tất cả đơn vị đã gửi dữ liệu và tải lên báo cáo, biểu mẫu đã ký.', 'ok'); return; }
+      tb('Đang tạo tệp PDF...');
+      return GT_DS_PDF.xuat(ds, D.luc).then(function () {
+        tb('Đã xuất danh sách ' + ds.dong.length + ' đơn vị: ' + (ds.chuaGui + ds.dangNhap) + ' đơn vị chưa gửi, ' + ds.chuaTai + ' đơn vị đã gửi nhưng chưa tải báo cáo, biểu mẫu đã ký.', 'ok');
+      });
+    }).catch(function (er) { tb(er.message, 'err'); }).then(function () { b.disabled = false; });
+  }
 
   // ---------------- Sự kiện ----------------
   function onClick(e) {
     var t = e.target.closest('button'); if (!t || !D) return;
     var d = t.dataset;
     if (d.xuat) { try { GT_XUAT.xuatTinh(d.xuat, toanTinh(), tamTinh()); } catch (er) { tb(er.message, 'err'); } return; }
-    if (d.chuagui) { try { GT_XUAT.xuatChuaGui({ donVi: D.donVi, luc: D.luc }); } catch (er) { tb(er.message, 'err'); } return; }
+    if (d.chuagui) { xuatChuaGui(t); return; }
     if (d.ghisheet) { t.disabled = true; tb('Đang ghi bảng TIEN_DO, TONG_HOP...'); api('qtGhiSheet', {}).then(function (r) { tb(r.message, 'ok'); }).catch(function (er) { tb(er.message, 'err'); }).then(function () { t.disabled = false; }); return; }
     if (d.xem) { window.open('nop.html?' + (DEMO ? 'demo=1&' : '') + 'qt=' + encodeURIComponent(d.xem)); return; }
     if (d.rs) { moRaSoat(d.rs); return; }
