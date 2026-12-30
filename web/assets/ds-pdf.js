@@ -4,7 +4,7 @@
  * window.GT_DS_PDF.xuat(ds, luc) với ds = GT_XUAT.dsChuaGui(...) -> Promise. */
 (function () {
   'use strict';
-  var napLib = null;
+  var napLib = null, DIA_CHI = 'https://pctn-thanhhoa.github.io/giaitrinh/web/';
   function thuVien() {
     if (window.PDFLib) return Promise.resolve(window.PDFLib);
     if (!napLib) {
@@ -19,11 +19,11 @@
     return napLib;
   }
 
-  /** Vẽ các trang của danh sách; trả về mảng canvas. */
+  /** Vẽ các trang của danh sách; trả về { trang: mảng canvas, lk: khung địa chỉ trang nộp ở trang 1 [x, y trên, rộng, cao] }. */
   function veTrang(ds, luc) {
     var R = 595.28, C = 841.89, TRAI = 85.05, PHAI = 42.5, TREN = 56.7, DUOI = 56.7, RONG_IN = R - TRAI - PHAI, TL = 200 / 72, CO = 14, DONG = 17, LE = 4.5;
     var W = [30, 168, RONG_IN - 337, 139], TIEU_DE = ['TT', 'Cơ quan, đơn vị', 'Trạng thái', 'Chuyên viên theo dõi'];
-    var trang = [], g, y;
+    var trang = [], lk = null, g, y;
     function font(o) { g.font = (o.i ? 'italic ' : '') + (o.b ? 'bold ' : '') + (o.sz || CO) + 'px "Times New Roman", "Liberation Serif", Tinos, serif'; }
     function trangMoi() {
       var c = document.createElement('canvas');
@@ -50,7 +50,14 @@
     }
     function doan(t, o) {
       var dong = ngat(t, RONG_IN, o);
-      ve(dong, TRAI, y, RONG_IN, o); y += dong.length * DONG + (o.sau || 0);
+      ve(dong, TRAI, y, RONG_IN, o);
+      dong.forEach(function (d, i) { // gạch chân địa chỉ, ghi lại vị trí để đặt liên kết
+        var k = d.t.indexOf(DIA_CHI);
+        if (k < 0) return;
+        lk = [TRAI + g.measureText(d.t.slice(0, k)).width, y + i * DONG, g.measureText(DIA_CHI).width, DONG];
+        g.fillRect(lk[0], lk[1] + 15, lk[2], 0.6);
+      });
+      y += dong.length * DONG + (o.sau || 0);
     }
     function dongBang(o, dau) {
       var cot = o.map(function (t, i) { return ngat(t, W[i] - 2 * LE, { b: dau }); });
@@ -72,25 +79,28 @@
     doan('(Số liệu lúc ' + luc + ')', { i: true, giua: true, sz: 13, sau: 8 });
     doan('Tổng số: ' + ds.dong.length + '/' + ds.tong + ' đơn vị, trong đó:', { sau: 1 });
     doan('- Chưa gửi: ' + (ds.chuaGui + ds.dangNhap) + ' đơn vị' + (ds.dangNhap ? ' (' + ds.dangNhap + ' đơn vị đang nhập)' : '') + ';', { sau: 1 });
-    doan('- Đã gửi, chưa tải báo cáo, biểu mẫu đã ký tại mục 7 trang nộp: ' + ds.chuaTai + ' đơn vị.', { sau: 7 });
+    doan('- Đã gửi, chưa tải báo cáo, biểu mẫu đã ký tại mục 7 trang nộp: ' + ds.chuaTai + ' đơn vị.', { sau: 4 });
+    doan('Đề nghị các cơ quan, đơn vị có tên trong danh sách truy cập ' + DIA_CHI + ' để thực hiện cập nhật, bổ sung.', { b: true, sau: 8 });
     dongBang(TIEU_DE, true);
     ds.dong.forEach(function (d, i) { dongBang([String(i + 1), d.ten, d.trangThai, d.chuyenVien]); });
-    return trang;
+    return { trang: trang, lk: lk };
   }
 
   /** Dựng tệp PDF -> Promise<Uint8Array>. */
   function pdf(ds, luc) {
     return thuVien().then(function (L) {
-      var trang = veTrang(ds, luc);
+      var v = veTrang(ds, luc);
       return L.PDFDocument.create().then(function (doc) {
         doc.setTitle('Danh sách đơn vị chưa gửi đủ hồ sơ kết quả đánh giá trách nhiệm giải trình năm ' + GT_NAM);
-        trang.forEach(function (c) {
+        v.trang.forEach(function (c, n) {
           var px = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, xam = new Uint8Array(c.width * c.height);
           for (var i = 0; i < xam.length; i++) xam[i] = px[i * 4 + 1];
           var anh = doc.context.register(doc.context.flateStream(xam, { Type: 'XObject', Subtype: 'Image', Width: c.width, Height: c.height, ColorSpace: 'DeviceGray', BitsPerComponent: 8 }));
           var pg = doc.addPage([595.28, 841.89]);
           pg.node.setXObject(L.PDFName.of('Trang'), anh);
           pg.pushOperators(L.pushGraphicsState(), L.concatTransformationMatrix(595.28, 0, 0, 841.89, 0, 0), L.drawObject('Trang'), L.popGraphicsState());
+          if (n === 0 && v.lk) pg.node.set(L.PDFName.of('Annots'), doc.context.obj([doc.context.register(doc.context.obj({ Type: 'Annot', Subtype: 'Link', Border: [0, 0, 0],
+            Rect: [v.lk[0], 841.89 - v.lk[1] - v.lk[3], v.lk[0] + v.lk[2], 841.89 - v.lk[1]], A: { Type: 'Action', S: 'URI', URI: L.PDFString.of(DIA_CHI) } }))]));
         });
         return doc.save();
       });
