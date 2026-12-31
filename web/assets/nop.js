@@ -213,7 +213,7 @@
         'Nếu có vụ việc loại (1) hoặc (6), kể cả vụ việc của UBND tỉnh, Chủ tịch UBND tỉnh, thì thống kê tại mục 3 (nhóm I, II hoặc III) và ghi rõ lý do; nếu không phát sinh thì để trống mục 3.</li>' :
         'Nếu có vụ việc loại (1) hoặc (6) thì thống kê tại mục 3 và ghi rõ lý do; nếu không phát sinh thì để trống mục 3.</li>') +
       '<li>Bấm "Gửi dữ liệu".</li>' +
-      '<li>Tại mục 6 tải Báo cáo, Mẫu số 03, Mẫu số 04 do hệ thống lập sẵn; trình Thủ trưởng ký số; tải bản đã ký lên mục 7 và gửi qua hệ thống quản lý văn bản về Thanh tra tỉnh trước ngày 25/12/2026.</li></ol>' +
+      '<li>Tại mục 6 tải Báo cáo, Mẫu số 03, Mẫu số 04 do hệ thống lập sẵn; trình Thủ trưởng ký số; tải bản đã ký lên mục 7 và gửi qua hệ thống quản lý văn bản về Thanh tra tỉnh' + (hs.hanNop ? ' trước ngày ' + esc(hs.hanNop) : '') + '.</li></ol>' +
       'Không phải chấm điểm, không xếp loại, không lập phiếu chấm điểm, không gửi tài liệu kiểm chứng.</div>' :
       k.ketQua === 'CO' ? '<div class="alert info">Đơn vị có vụ việc phải đánh giá thực hiện:<ol>' +
         '<li>Thống kê toàn bộ vụ việc tại mục 3 (kể cả loại 1 và 6); với vụ việc loại (2), (4), (7) chấm điểm từng tiêu chí ngay tại vụ việc, hệ thống tự cộng điểm.</li>' +

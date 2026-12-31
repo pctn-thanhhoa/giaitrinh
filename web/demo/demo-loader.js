@@ -32,7 +32,7 @@
     return o;
   }
   function qtDuLieu(d) {
-    return { success: true, nam: '2026', hanNop: '24/12/2026 23:59', luc: now(), vuViec: d.vv, keKhai: d.kk, files: d.files, raSoat: d.rs,
+    return { success: true, nam: '2026', hanNop: '25/12/2026', hanKhoa: '31/12/2099 23:59', luc: now(), vuViec: d.vv, keKhai: d.kk, files: d.files, raSoat: d.rs,
       donVi: GT_UNITS_SEED.map(function (u) { var i = d.units[u.ma] || {}; return { ma: u.ma, ten: u.ten, loai: u.loai, nhom: u.nhom, trangThai: i.trangThai || 'Chưa gửi', nopLuc: i.nopLuc || '', dauMoi: i.dauMoi || '', chucVu: i.chucVu || '', dienThoai: i.dienThoai || '', chuyenVien: 'Chuyên viên ' + (u.loai === 'SO' ? 'A' : 'B') }; }) };
   }
   function qt(d, req) {
@@ -64,7 +64,7 @@
     var u = unitOf(ma), i = d.units[ma] || {}, khoa = d.rs[ma] && gtRs(d.rs[ma].trangThai).khoa;
     return { success: true, raSoat: rsDonVi(d, ma),
       donVi: { ma: u.ma, ten: u.ten, loai: u.loai, trangThai: i.trangThai || 'Chưa gửi', nopLuc: i.nopLuc || '', dauMoi: i.dauMoi || '', chucVu: i.chucVu || '', dienThoai: i.dienThoai || '' },
-      duocSua: !khoa, lyDoKhoa: khoa ? 'Thanh tra tỉnh đã gửi kết quả rà soát (' + gtRs(d.rs[ma].trangThai).t + '). Đơn vị chỉ xem và xuất biểu được.' : '', hanNop: '24/12/2026 23:59', kySoLieu: '15/12/2025 - 14/12/2026', nam: '2026',
+      duocSua: !khoa, lyDoKhoa: khoa ? 'Thanh tra tỉnh đã gửi kết quả rà soát (' + gtRs(d.rs[ma].trangThai).t + '). Đơn vị chỉ xem và xuất biểu được.' : '', hanNop: '25/12/2026', kySoLieu: '15/12/2025 - 14/12/2026', nam: '2026',
       keKhai: d.kk[ma] || { ketQua: '', nguon: {} }, vuViec: d.vv[ma] || [], files: d.files[ma] || {} };
   }
 
@@ -73,7 +73,7 @@
   function handle(req) {
     try {
       var d = db();
-      if (req.action === 'danhMuc') return { success: true, nam: '2026', kySoLieu: '15/12/2025 - 14/12/2026', hanNop: '24/12/2026 23:59', moNhap: true,
+      if (req.action === 'danhMuc') return { success: true, nam: '2026', kySoLieu: '15/12/2025 - 14/12/2026', hanNop: '25/12/2026', moNhap: true,
         donVi: GT_UNITS_SEED.map(function (u) { return { ma: u.ma, ten: u.ten, nhom: u.nhom, loai: u.loai }; }) };
       if (req.action === 'dangNhap') {
         if (String(req.maTruyCap).toUpperCase() !== 'DEMO') return { success: false, message: 'Mã truy cập không đúng (thử nghiệm: DEMO).' };

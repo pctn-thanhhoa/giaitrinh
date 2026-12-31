@@ -13,7 +13,7 @@ window.GT_MAU = {
   },
   "duocSua": false,
   "lyDoKhoa": "",
-  "hanNop": "24/12/2026 23:59",
+  "hanNop": "25/12/2026",
   "kySoLieu": "15/12/2025 - 14/12/2026",
   "nam": "2026",
   "keKhai": {
@@ -559,7 +559,7 @@ window.GT_MAU = {
   },
   "duocSua": false,
   "lyDoKhoa": "",
-  "hanNop": "24/12/2026 23:59",
+  "hanNop": "25/12/2026",
   "kySoLieu": "15/12/2025 - 14/12/2026",
   "nam": "2026",
   "keKhai": {

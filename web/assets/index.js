@@ -81,6 +81,7 @@
     if (!URL_API && !DEMO) { note('<div class="alert err">Chưa cấu hình địa chỉ máy chủ (assets/config.js).</div>'); return; }
     api('danhMuc', {}).then(function (res) {
       units = res.donVi || [];
+      $('#hanNop').textContent = res.hanNop ? 'trước ngày ' + res.hanNop : 'theo thông báo của Thanh tra tỉnh';
       renderSelect();
       if (!res.moNhap) note('<div class="alert warn">Hệ thống đang tạm khóa nhập liệu.</div>');
     }).catch(function (e) { note('<div class="alert err">' + esc(e.message) + '</div>'); });

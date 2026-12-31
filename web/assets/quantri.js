@@ -85,7 +85,7 @@
         ['Có vụ việc được đánh giá', dem(function (u) { return u.trangThai === 'Đã gửi' && u._m['3'] > 0; })], ['Đã chốt rà soát', dem(function (u) { return u._rs === 'CHOT'; })],
         ['Toàn tỉnh: Đạt / phải giải trình', m2.tinh.dat + ' / ' + m2.tinh.tong + (m2.tinh.tyLe === null ? '' : ' (' + gtSo2(m2.tinh.tyLe) + '%)')]]
         .map(function (x) { return '<div><b>' + esc(x[1]) + '</b><span>' + esc(x[0]) + '</span></div>'; }).join('') + '</div>' +
-      '<p class="muted" style="margin:8px 0 0">Hạn gửi: ' + esc(D.hanNop) + '. Số liệu lúc ' + esc(D.luc) + '. ' +
+      '<p class="muted" style="margin:8px 0 0">Hạn gửi hiển thị cho đơn vị: trước ngày ' + esc(D.hanNop) + '. Khóa nhập (nội bộ): ' + esc(D.hanKhoa) + '. Số liệu lúc ' + esc(D.luc) + '. ' +
       (tamTinh() ? 'Số liệu toàn tỉnh là <b>tạm tính</b>: đơn vị chưa chốt rà soát tính theo điểm tự chấm; đơn vị chưa gửi chưa được tính.' : 'Tất cả đơn vị đã chốt kết quả rà soát.') + '</p></div>';
     h += '<div class="card"><h2>Xuất biểu tổng hợp toàn tỉnh (Word)</h2><div class="tools">' +
       [['mau02', 'Mẫu số 02 - Xếp loại'], ['mau03', 'Mẫu số 03 - Số liệu'], ['mau04', 'Mẫu số 04 - Danh mục vụ việc'], ['dmkc', 'Danh mục tài liệu kiểm chứng'], ['baoCao', 'Dự thảo Báo cáo của UBND tỉnh'], ['thamKhao', 'Nội dung đơn vị tự báo cáo (tham khảo)']]
